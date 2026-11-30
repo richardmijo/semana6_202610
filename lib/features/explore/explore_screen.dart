@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/state/app_state.dart';
 import '../../data/mock_movies.dart';
 import '../../widgets/movie_poster_tile.dart';
-import '../movie_detail/movie_detail_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -21,16 +21,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   Future<void> _openMovie(Movie movie) async {
-    // TODO PASO 7/8 (Lunes) y PASO 11 (Jueves):
-    // Primero usa `await Navigator.push<int>(...)` hacia `MovieDetailScreen(movie: movie)`
-    // y el jueves cámbialo por `await context.push<int>('/movie/${movie.id}')`.
-    final _ = MovieDetailScreen;
+    final rating = await context.push<int>('/movie/${movie.id}');
+    if (!mounted || rating == null) return;
+
+    AppStateScope.of(context).setRating(movie.id, rating);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text('TODO PASO 7: Abrir ficha de "${movie.title}"'),
+          content: Text('Calificaste "${movie.title}" con $rating ★'),
         ),
       );
   }
@@ -74,29 +74,48 @@ class _ExploreScreenState extends State<ExploreScreen> {
             ),
             const SizedBox(height: 12),
 
-            // TODO PASO 5 (LayoutBuilder):
-            // Envuelve el contenido dentro de un `LayoutBuilder(builder: (context, constraints) { ... })`.
-            // Usa `constraints.maxWidth` (¡no MediaQuery!) para calcular:
-            //   - < 520  -> 2 columnas
-            //   - < 820  -> 3 columnas
-            //   - >= 820 -> 4 columnas
-            // Muestra también un badge con `constraints.maxWidth.toInt()` para compararlo
-            // con el ancho total de MediaQuery que sale en el chip superior.
+            // Columnas calculadas con el ancho disponible (LayoutBuilder).
             Expanded(
-              child: GridView.builder(
-                itemCount: movies.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2, // ❌ Fijo por ahora (cambiar en PASO 5)
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 0.62,
-                ),
-                itemBuilder: (context, index) {
-                  final movie = movies[index];
-                  return MoviePosterTile(
-                    movie: movie,
-                    userRating: appState.ratingFor(movie.id),
-                    onTap: () => _openMovie(movie),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final crossAxisCount = constraints.maxWidth < 520
+                      ? 2
+                      : constraints.maxWidth < 820
+                      ? 3
+                      : 4;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Grid: ${constraints.maxWidth.toInt()} dp · '
+                        '$crossAxisCount columnas',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: GridView.builder(
+                          itemCount: movies.length,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: crossAxisCount,
+                                crossAxisSpacing: 14,
+                                mainAxisSpacing: 16,
+                                childAspectRatio: 0.62,
+                              ),
+                          itemBuilder: (context, index) {
+                            final movie = movies[index];
+                            return MoviePosterTile(
+                              movie: movie,
+                              userRating: appState.ratingFor(movie.id),
+                              onTap: () => _openMovie(movie),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),

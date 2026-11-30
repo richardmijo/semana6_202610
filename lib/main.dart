@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import 'core/router/app_router.dart';
 import 'core/state/app_state.dart';
 import 'core/theme/app_theme.dart';
-import 'widgets/adaptive_shell.dart';
 
 void main() {
   runApp(const TokTikApp());
@@ -17,18 +18,18 @@ class TokTikApp extends StatefulWidget {
 
 class _TokTikAppState extends State<TokTikApp> {
   late final AppState _appState;
+  late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
     _appState = AppState();
-    // TODO PASO 10 (Jueves - go_router):
-    // Inicializa aquí `_router = createAppRouter(_appState);`
-    // (importando `core/router/app_router.dart`).
+    _router = createAppRouter(_appState);
   }
 
   @override
   void dispose() {
+    _router.dispose();
     _appState.dispose();
     super.dispose();
   }
@@ -40,18 +41,13 @@ class _TokTikAppState extends State<TokTikApp> {
       child: AnimatedBuilder(
         animation: _appState,
         builder: (context, _) {
-          // TODO PASO 10 (Jueves - go_router):
-          // Cambia `MaterialApp` por `MaterialApp.router` y reemplaza `home`
-          // por `routerConfig: _router`.
-          return MaterialApp(
+          return MaterialApp.router(
             title: 'TokTik • Cine',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(_appState.seedColor),
-            // TODO PASO 1C (Lunes - Modo Oscuro):
-            // Descomenta / agrega estas 2 líneas después de completar AppTheme.dark:
-            // darkTheme: AppTheme.dark(_appState.seedColor),
-            // themeMode: _appState.themeMode,
-            home: const MainNavigationShell(),
+            darkTheme: AppTheme.dark(_appState.seedColor),
+            themeMode: _appState.themeMode,
+            routerConfig: _router,
           );
         },
       ),

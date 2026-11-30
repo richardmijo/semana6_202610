@@ -11,34 +11,26 @@ import '../../features/profile/profile_screen.dart';
 import '../../widgets/adaptive_shell.dart';
 import '../state/app_state.dart';
 
-final GlobalKey<NavigatorState> _rootNavigatorKey =
-    GlobalKey<NavigatorState>(debugLabel: 'root');
+final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'root',
+);
 
-/// ============================================================================
-/// CLASE DEL JUEVES: Navegación Declarativa con go_router (PASOS 10 al 14)
-/// ============================================================================
-/// Todas las importaciones y pantallas ya están listas para ensamblar aquí.
+/// Navegación declarativa centralizada con go_router.
 GoRouter createAppRouter(AppState appState) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/feed',
-    // TODO PASO 13:
-    // 1) Agrega `refreshListenable: appState,`
-    // 2) Agrega `redirect: (context, state) { ... }` para que si
-    //    `!appState.isLoggedIn && state.matchedLocation == '/profile'`
-    //    redirija a `'/login?from=profile'`.
+    refreshListenable: appState,
+    redirect: (context, state) {
+      // Guard: /profile solo está disponible con sesión iniciada.
+      if (!appState.isLoggedIn && state.matchedLocation == '/profile') {
+        return '/login?from=profile';
+      }
+      return null;
+    },
+    errorBuilder: (context, state) =>
+        NotFoundScreen(attemptedRoute: state.uri.toString()),
     routes: [
-      // TODO PASO 10:
-      // Conecta las rutas básicas:
-      // - '/login'   -> LoginScreen(...)
-      // - '/feed'    -> FeedScreen()
-      // - '/explore' -> ExploreScreen()
-      // - '/profile' -> ProfileScreen()
-      //
-      // TODO PASO 14:
-      // Envuelve '/feed', '/explore' y '/profile' dentro de un
-      // `StatefulShellRoute.indexedStack` usando `AdaptiveShell` para mantener
-      // el estado de cada pestaña y adaptar NavigationBar / NavigationRail.
       GoRoute(
         path: '/login',
         builder: (context, state) => LoginScreen(
@@ -47,30 +39,61 @@ GoRouter createAppRouter(AppState appState) {
               : null,
         ),
       ),
-      GoRoute(
-        path: '/feed',
-        builder: (context, state) => const MainNavigationShell(),
+
+      // Pestañas principales con estado independiente (scroll, PageView, etc.).
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return AdaptiveShell(
+            selectedIndex: navigationShell.currentIndex,
+            onSelectTab: (index) => navigationShell.goBranch(
+              index,
+              initialLocation: index == navigationShell.currentIndex,
+            ),
+            currentRoute: state.uri.path,
+            child: navigationShell,
+          );
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/feed',
+                builder: (context, state) => const FeedScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/explore',
+                builder: (context, state) => const ExploreScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
 
-      // TODO PASO 12:
-      // Agrega la ruta dinámica '/movie/:id' leyendo `state.pathParameters['id']`
-      // y buscando la película con `findMovieById(id)`.
-      // Si es null, devuelve `NotFoundScreen(attemptedRoute: state.uri.toString())`.
+      // Ruta dinámica de detalle. Se apila sobre el shell para poder volver
+      // con context.pop() y devolver la calificación.
+      GoRoute(
+        path: '/movie/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id'];
+          final movie = findMovieById(id);
+          if (movie == null) {
+            return NotFoundScreen(attemptedRoute: state.uri.toString());
+          }
+          return MovieDetailScreen(key: ValueKey(movie.id), movie: movie);
+        },
+      ),
     ],
-    // TODO PASO 12B:
-    // Agrega `errorBuilder: (context, state) => NotFoundScreen(...)`
-    // y pruébalo con el botón de Link (arriba a la derecha).
   );
 }
-
-// Referencias para evitar avisos de imports sin usar antes del Jueves:
-// ignore: unused_element
-final _starterReferences = [
-  findMovieById,
-  NotFoundScreen,
-  ExploreScreen,
-  FeedScreen,
-  MovieDetailScreen,
-  ProfileScreen,
-  AdaptiveShell,
-];

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/responsive/screen_size.dart';
 import '../../core/state/app_state.dart';
 import '../../data/mock_movies.dart';
 import '../../widgets/link_simulator_sheet.dart';
 import '../../widgets/toktik_reel_card.dart';
-import '../movie_detail/movie_detail_screen.dart';
 
 class FeedScreen extends StatefulWidget {
   const FeedScreen({super.key});
@@ -25,25 +25,16 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Future<void> _openMovieDetail(Movie movie) async {
-    // TODO PASO 7 (Navigator básico):
-    // Abre `MovieDetailScreen(movie: movie)` usando `Navigator.push` y `MaterialPageRoute`.
-    //
-    // TODO PASO 8 (Devolver datos con pop + await):
-    // Espera el resultado entero: `final rating = await Navigator.push<int>(...);`
-    // Si `mounted && rating != null`, guarda `AppStateScope.of(context).setRating(movie.id, rating)`
-    // y muestra un SnackBar con la calificación.
-    //
-    // TODO PASO 11 (Jueves - go_router):
-    // Reemplaza `Navigator.push` por `await context.push<int>('/movie/${movie.id}')`.
-    final _ = (MovieDetailScreen, AppStateScope);
+    final rating = await context.push<int>('/movie/${movie.id}');
+    if (!mounted || rating == null) return;
+
+    AppStateScope.of(context).setRating(movie.id, rating);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text(
-            'TODO PASO 7: Navegar a "${movie.title}" con Navigator.push',
-          ),
+          content: Text('Calificaste "${movie.title}" con $rating ★'),
         ),
       );
   }
@@ -64,34 +55,43 @@ class _FeedScreenState extends State<FeedScreen> {
           movie: movie,
           compactOverlay: !screenSize.isCompact,
           onOpenDetail: () => _openMovieDetail(movie),
-          onShareLink: () => showLinkSimulatorSheet(
-            context,
-            currentLocation: '/feed',
-          ),
+          onShareLink: () =>
+              showLinkSimulatorSheet(context, currentLocation: '/feed'),
         );
       },
     );
 
-    // TODO PASO 6B (Diseño Adaptable en Feed):
-    // 1) Si `screenSize.isExpanded` (>= 840 dp, horizontal/tablet grande):
-    //    Devuelve una vista dividida con `Row`:
-    //    - Izquierda: `Expanded(flex: 5, child: reelPager)`
-    //    - Derecha:   `Expanded(flex: 4, child: _ExpandedSidePanel(movie: currentMovie, onOpenDetail: () => _openMovieDetail(currentMovie)))`
-    //    (¡La pieza LEGO `_ExpandedSidePanel` ya está lista aquí abajo!)
-    // 2) Si `screenSize.isMedium` (600–839 dp):
-    //    Centra `reelPager` dentro de `ConstrainedBox(constraints: BoxConstraints(maxWidth: 440))`.
-    final _ = (currentMovie, _ExpandedSidePanel);
+    if (screenSize.isExpanded) {
+      return Row(
+        children: [
+          Expanded(flex: 5, child: reelPager),
+          Expanded(
+            flex: 4,
+            child: _ExpandedSidePanel(
+              movie: currentMovie,
+              onOpenDetail: () => _openMovieDetail(currentMovie),
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (screenSize.isMedium) {
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: reelPager,
+        ),
+      );
+    }
 
     return reelPager;
   }
 }
 
-/// Pieza LEGO lista para ensamblar en el PASO 6B (vista dividida Expanded).
+/// Panel lateral de la vista dividida (tablet / horizontal).
 class _ExpandedSidePanel extends StatelessWidget {
-  const _ExpandedSidePanel({
-    required this.movie,
-    required this.onOpenDetail,
-  });
+  const _ExpandedSidePanel({required this.movie, required this.onOpenDetail});
 
   final Movie movie;
   final VoidCallback onOpenDetail;

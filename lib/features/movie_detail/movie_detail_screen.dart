@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/state/app_state.dart';
 import '../../data/mock_movies.dart';
@@ -14,14 +15,15 @@ class MovieDetailScreen extends StatefulWidget {
 
 class _MovieDetailScreenState extends State<MovieDetailScreen> {
   int _selectedStars = 5;
+  bool _initializedFromState = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final existing = AppStateScope.of(context).ratingFor(widget.movie.id);
-    if (existing != null) {
-      _selectedStars = existing;
-    }
+    if (_initializedFromState) return;
+    _selectedStars =
+        AppStateScope.of(context).ratingFor(widget.movie.id) ?? _selectedStars;
+    _initializedFromState = true;
   }
 
   @override
@@ -30,8 +32,10 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final appState = AppStateScope.of(context);
-    final relatedMovies =
-        mockMovies.where((m) => m.id != movie.id).take(3).toList();
+    final relatedMovies = mockMovies
+        .where((m) => m.id != movie.id)
+        .take(3)
+        .toList();
 
     return Scaffold(
       body: CustomScrollView(
@@ -52,11 +56,11 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                     size: 20,
                   ),
                   onPressed: () {
-                    // TODO PASO 7:
-                    // Cierra esta pantalla con `Navigator.pop(context)`.
-                    // (En PASO 11 con go_router: si `context.canPop()` haz `context.pop()`,
-                    //  si no `context.go('/feed')`).
-                    Navigator.maybePop(context);
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/feed');
+                    }
                   },
                 ),
               ),
@@ -198,7 +202,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Bloque de calificación (PASO 8)
+                      // Bloque de calificación.
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -247,18 +251,12 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               width: double.infinity,
                               child: FilledButton(
                                 onPressed: () {
-                                  // TODO PASO 8:
-                                  // Guarda `appState.setRating(movie.id, _selectedStars)`
-                                  // y devuelve `_selectedStars` con `Navigator.pop(context, _selectedStars)`
-                                  // (o `context.pop(_selectedStars)` en go_router).
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      behavior: SnackBarBehavior.floating,
-                                      content: Text(
-                                        'TODO PASO 8: Devolver calificación con Navigator.pop(context, _selectedStars)',
-                                      ),
-                                    ),
-                                  );
+                                  appState.setRating(movie.id, _selectedStars);
+                                  if (context.canPop()) {
+                                    context.pop(_selectedStars);
+                                  } else {
+                                    context.go('/feed');
+                                  }
                                 },
                                 child: Text(
                                   'Guardar $_selectedStars ★ y volver',
@@ -274,7 +272,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       const SizedBox(height: 28),
 
                       Text(
-                        'Más en cartelera (PASO 11: push vs go)',
+                        'Más en cartelera',
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -293,44 +291,45 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               ),
                             ),
                             child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            leading: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.asset(
-                                other.posterAsset,
-                                width: 42,
-                                height: 56,
-                                fit: BoxFit.cover,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
                               ),
-                            ),
-                            title: Text(
-                              other.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                            subtitle: Text('/movie/${other.id}'),
-                            trailing: Wrap(
-                              spacing: 4,
-                              children: [
-                                TextButton(
-                                  onPressed: () {
-                                    // TODO PASO 11: context.push('/movie/${other.id}')
-                                  },
-                                  child: const Text('push'),
+                              leading: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.asset(
+                                  other.posterAsset,
+                                  width: 42,
+                                  height: 56,
+                                  fit: BoxFit.cover,
                                 ),
-                                FilledButton.tonal(
-                                  onPressed: () {
-                                    // TODO PASO 11: context.go('/movie/${other.id}')
-                                  },
-                                  child: const Text('go'),
+                              ),
+                              title: Text(
+                                other.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
                                 ),
-                              ],
-                            ),
+                              ),
+                              subtitle: Text('/movie/${other.id}'),
+                              trailing: Wrap(
+                                spacing: 4,
+                                children: [
+                                  TextButton(
+                                    onPressed: () {
+                                      context.push('/movie/${other.id}');
+                                    },
+                                    child: const Text('push'),
+                                  ),
+                                  FilledButton.tonal(
+                                    onPressed: () {
+                                      context.go('/movie/${other.id}');
+                                    },
+                                    child: const Text('go'),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

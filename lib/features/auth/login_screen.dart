@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/state/app_state.dart';
 import '../../data/mock_movies.dart';
-import '../../widgets/adaptive_shell.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key, this.redirectMessage});
@@ -19,10 +19,7 @@ class LoginScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            mockMovies.first.posterAsset,
-            fit: BoxFit.cover,
-          ),
+          Image.asset(mockMovies.first.posterAsset, fit: BoxFit.cover),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -117,21 +114,7 @@ class LoginScreen extends StatelessWidget {
                       FilledButton(
                         onPressed: () {
                           appState.setLoggedIn(true);
-                          // ❌ BUG INTENCIONAL (PASO 9A):
-                          // Usa Navigator.push: entra al Feed y presiona "Atrás"
-                          // en el celular/emulador... ¡verás que regresa al Login!
-                          //
-                          // TODO PASO 9A (Lunes):
-                          // Cambia `Navigator.push` por `Navigator.pushReplacement`.
-                          //
-                          // TODO PASO 11 (Jueves - go_router):
-                          // Reemplázalo por `context.go('/feed')`.
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => const MainNavigationShell(),
-                            ),
-                          );
+                          context.go('/feed');
                         },
                         child: const Text(
                           'Continuar a TokTik',
@@ -148,15 +131,7 @@ class LoginScreen extends StatelessWidget {
                         ),
                         onPressed: () {
                           appState.setLoggedIn(false);
-                          // TODO PASO 11 (Jueves - go_router):
-                          // Usa `context.go('/feed')` para entrar sin sesión y
-                          // probar el guard `redirect` al tocar Perfil.
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => const MainNavigationShell(),
-                            ),
-                          );
+                          context.go('/feed');
                         },
                         child: const Text('Explorar como invitado'),
                       ),

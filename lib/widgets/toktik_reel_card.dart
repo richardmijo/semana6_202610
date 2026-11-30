@@ -117,10 +117,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Text(
-                                  comment.text,
-                                  style: textTheme.bodyMedium,
-                                ),
+                                Text(comment.text, style: textTheme.bodyMedium),
                               ],
                             ),
                           ),
@@ -385,7 +382,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
                     ],
                   ),
                   const SizedBox(height: 10),
-                  // ¡AQUÍ ESTÁ EL PASO 2 (La barra rebelde)!
+                  // Barra de acceso rápido a la ficha.
                   ReelInfoCard(
                     movie: movie,
                     userRating: userRating,
@@ -420,18 +417,8 @@ class _TokTikReelCardState extends State<TokTikReelCard>
   }
 }
 
-/// ============================================================================
-/// LA "TARJETA REBELDE" — BUG DIDÁCTICO DEL PASO 2
-/// ============================================================================
-/// Al activar el Modo Oscuro (PASO 1), nota cómo esta barra queda blanca
-/// brillante porque tiene colores quemados (`Colors.white`, `Colors.black87`).
-///
-/// TODO PASO 2:
-/// Reemplaza los colores quemados por roles de `Theme.of(context).colorScheme`:
-/// - Fondo:  `colorScheme.surfaceContainerHigh.withValues(alpha: 0.92)`
-/// - Ícono:  `colorScheme.primary`
-/// - Texto:  `colorScheme.onSurface`
-/// - Flecha: `colorScheme.onSurfaceVariant`
+/// Barra de información del reel. Usa roles de `ColorScheme` para que sea
+/// legible tanto en modo claro como en modo oscuro.
 class ReelInfoCard extends StatelessWidget {
   const ReelInfoCard({
     super.key,
@@ -446,11 +433,11 @@ class ReelInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Material(
-      // ❌ BUG INTENCIONAL (PASO 2): color quemado que ignora el Modo Oscuro
-      color: Colors.white,
+      color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.92),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -459,11 +446,10 @@ class ReelInfoCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.local_movies_rounded,
                 size: 16,
-                // ❌ BUG INTENCIONAL (PASO 2)
-                color: Colors.red,
+                color: colorScheme.primary,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -474,17 +460,15 @@ class ReelInfoCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.labelMedium?.copyWith(
-                    // ❌ BUG INTENCIONAL (PASO 2)
-                    color: Colors.black87,
+                    color: colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                // ❌ BUG INTENCIONAL (PASO 2)
-                color: Colors.black54,
+                color: colorScheme.onSurfaceVariant,
               ),
             ],
           ),
@@ -519,9 +503,7 @@ class _ReelActionIcon extends StatelessWidget {
             icon,
             color: color,
             size: 30,
-            shadows: const [
-              Shadow(blurRadius: 10, color: Colors.black54),
-            ],
+            shadows: const [Shadow(blurRadius: 10, color: Colors.black54)],
           ),
           const SizedBox(height: 3),
           Text(

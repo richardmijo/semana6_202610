@@ -3,45 +3,9 @@ import 'package:flutter/material.dart';
 import '../core/responsive/screen_inspector_overlay.dart';
 import '../core/responsive/screen_size.dart';
 import '../core/state/app_state.dart';
-import '../features/explore/explore_screen.dart';
-import '../features/feed/feed_screen.dart';
-import '../features/profile/profile_screen.dart';
 import 'link_simulator_sheet.dart';
 
-/// Contenedor principal con IndexedStack usado durante el LUNES (antes de go_router).
-/// El JUEVES (PASO 14) reutilizaremos directamente `AdaptiveShell` dentro de
-/// `StatefulShellRoute.indexedStack`.
-class MainNavigationShell extends StatefulWidget {
-  const MainNavigationShell({super.key});
-
-  @override
-  State<MainNavigationShell> createState() => _MainNavigationShellState();
-}
-
-class _MainNavigationShellState extends State<MainNavigationShell> {
-  int _selectedIndex = 0;
-
-  static const _pages = [
-    FeedScreen(),
-    ExploreScreen(),
-    ProfileScreen(),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return AdaptiveShell(
-      selectedIndex: _selectedIndex,
-      onSelectTab: (index) => setState(() => _selectedIndex = index),
-      currentRoute: const ['/feed', '/explore', '/profile'][_selectedIndex],
-      child: IndexedStack(
-        index: _selectedIndex,
-        children: _pages,
-      ),
-    );
-  }
-}
-
-/// Shell adaptable reutilizable para Navigator y go_router.
+/// Shell adaptable reutilizable por `StatefulShellRoute.indexedStack`.
 class AdaptiveShell extends StatelessWidget {
   const AdaptiveShell({
     super.key,
@@ -116,13 +80,47 @@ class AdaptiveShell extends StatelessWidget {
       ],
     );
 
-    // TODO PASO 6A:
-    // Actualmente SIEMPRE se muestra NavigationBar abajo, incluso en horizontal/tablet.
-    // Cuando `!screenSize.isCompact` (Medium o Expanded), devuelve un Scaffold
-    // con un `Row` que tenga un `NavigationRail` a la izquierda
-    // (`extended: screenSize.isExpanded`, `labelType` adecuado) + VerticalDivider
-    // + `Expanded(child: bodyWithInspector)`.
-    final _ = screenSize;
+    if (!screenSize.isCompact) {
+      return Scaffold(
+        body: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SafeArea(
+              child: NavigationRail(
+                extended: screenSize.isExpanded,
+                labelType: screenSize.isExpanded
+                    ? NavigationRailLabelType.none
+                    : NavigationRailLabelType.all,
+                selectedIndex: selectedIndex,
+                onDestinationSelected: onSelectTab,
+                leading: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Icon(
+                    Icons.movie_filter_rounded,
+                    color: colorScheme.primary,
+                  ),
+                ),
+                destinations: _destinations
+                    .map(
+                      (d) => NavigationRailDestination(
+                        icon: Icon(d.icon),
+                        selectedIcon: Icon(d.selectedIcon),
+                        label: Text(d.label),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            VerticalDivider(
+              width: 1,
+              thickness: 1,
+              color: colorScheme.outlineVariant,
+            ),
+            Expanded(child: bodyWithInspector),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
       body: bodyWithInspector,

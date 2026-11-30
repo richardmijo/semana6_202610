@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/mock_movies.dart';
-import '../auth/login_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -25,7 +25,9 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 28,
-                    backgroundColor: colorScheme.primary.withValues(alpha: 0.14),
+                    backgroundColor: colorScheme.primary.withValues(
+                      alpha: 0.14,
+                    ),
                     child: Text(
                       'CU',
                       style: textTheme.titleMedium?.copyWith(
@@ -104,20 +106,7 @@ class ProfileScreen extends StatelessWidget {
                           avatar: CircleAvatar(backgroundColor: option.color),
                           label: Text(option.name),
                           onSelected: (_) {
-                            // TODO PASO 3:
-                            // Cambia el color semilla en vivo con:
-                            //   appState.setSeedColor(option.color);
-                            // y observa cómo TODOS los roles de abajo recalculan su contraste.
-                            ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                const SnackBar(
-                                  behavior: SnackBarBehavior.floating,
-                                  content: Text(
-                                    'TODO PASO 3: Conectar appState.setSeedColor(option.color)',
-                                  ),
-                                ),
-                              );
+                            appState.setSeedColor(option.color);
                           },
                         );
                       }).toList(),
@@ -186,7 +175,7 @@ class ProfileScreen extends StatelessWidget {
                         subtitle: Text('${movie.genre} · ${movie.year}'),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () {
-                          // TODO PASO 11 (Jueves): context.push('/movie/${movie.id}')
+                          context.push('/movie/${movie.id}');
                         },
                       );
                     }).toList(),
@@ -201,7 +190,7 @@ class ProfileScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'En PASO 9B limpia toda la pila al cerrar sesión. En PASO 13 go_router bloqueará /profile automáticamente.',
+                      'El guard de go_router protege /profile y limpia la pila al cerrar sesión.',
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -214,18 +203,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       onPressed: () {
                         appState.setLoggedIn(false);
-                        // TODO PASO 9B (Lunes):
-                        // Usa `Navigator.pushAndRemoveUntil` hacia `LoginScreen()`
-                        // con `(route) => false` para borrar toda la pila.
-                        //
-                        // TODO PASO 11/13 (Jueves - go_router):
-                        // Reemplázalo por `context.go('/login')`.
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => const LoginScreen(),
-                          ),
-                        );
+                        context.go('/login');
                       },
                       icon: const Icon(Icons.logout_rounded, size: 18),
                       label: const Text('Cerrar sesión / Ir a Login'),
@@ -242,10 +220,7 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _SectionContainer extends StatelessWidget {
-  const _SectionContainer({
-    required this.title,
-    required this.child,
-  });
+  const _SectionContainer({required this.title, required this.child});
 
   final String title;
   final Widget child;

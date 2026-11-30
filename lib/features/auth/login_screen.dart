@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/state/app_state.dart';
+import '../../data/mock_movies.dart';
 import '../../widgets/adaptive_shell.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -15,52 +16,76 @@ class LoginScreen extends StatelessWidget {
     final appState = AppStateScope.of(context);
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            mockMovies.first.posterAsset,
+            fit: BoxFit.cover,
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.0, 0.42, 0.85, 1.0],
+                colors: [
+                  Colors.black.withValues(alpha: 0.35),
+                  Colors.black.withValues(alpha: 0.58),
+                  Colors.black.withValues(alpha: 0.94),
+                  Colors.black,
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Center(
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: colorScheme.primaryContainer,
-                            shape: BoxShape.circle,
+                      const SizedBox(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              Icons.play_arrow_rounded,
+                              size: 26,
+                              color: colorScheme.onPrimary,
+                            ),
                           ),
-                          child: Icon(
-                            Icons.movie_creation_rounded,
-                            size: 44,
-                            color: colorScheme.onPrimaryContainer,
+                          const SizedBox(width: 10),
+                          Text(
+                            'TokTik',
+                            style: textTheme.headlineMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.6,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
                       Text(
-                        'TokTik',
-                        textAlign: TextAlign.center,
-                        style: textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          color: colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Reels de cine • Tema, Diseño Adaptable y Navegación',
+                        'Las mejores escenas del cine en formato vertical.',
                         textAlign: TextAlign.center,
                         style: textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                          color: Colors.white70,
                         ),
                       ),
                       if (redirectMessage != null) ...[
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 20),
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
@@ -71,7 +96,7 @@ class LoginScreen extends StatelessWidget {
                             children: [
                               Icon(
                                 Icons.lock_outline_rounded,
-                                size: 20,
+                                size: 18,
                                 color: colorScheme.onErrorContainer,
                               ),
                               const SizedBox(width: 10),
@@ -88,13 +113,13 @@ class LoginScreen extends StatelessWidget {
                           ),
                         ),
                       ],
-                      const SizedBox(height: 24),
-                      FilledButton.icon(
+                      const SizedBox(height: 32),
+                      FilledButton(
                         onPressed: () {
                           appState.setLoggedIn(true);
                           // ❌ BUG INTENCIONAL (PASO 9A):
-                          // Usa Navigator.push: entra al Feed y presiona el botón "Atrás"
-                          // del celular/emulador... ¡verás que te devuelve al Login!
+                          // Usa Navigator.push: entra al Feed y presiona "Atrás"
+                          // en el celular/emulador... ¡verás que regresa al Login!
                           //
                           // TODO PASO 9A (Lunes):
                           // Cambia `Navigator.push` por `Navigator.pushReplacement`.
@@ -108,11 +133,19 @@ class LoginScreen extends StatelessWidget {
                             ),
                           );
                         },
-                        icon: const Icon(Icons.login_rounded),
-                        label: const Text('Iniciar sesión en TokTik'),
+                        child: const Text(
+                          'Continuar a TokTik',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ),
                       const SizedBox(height: 12),
-                      OutlinedButton.icon(
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.30),
+                          ),
+                        ),
                         onPressed: () {
                           appState.setLoggedIn(false);
                           // TODO PASO 11 (Jueves - go_router):
@@ -125,33 +158,7 @@ class LoginScreen extends StatelessWidget {
                             ),
                           );
                         },
-                        icon: const Icon(Icons.visibility_outlined),
-                        label: const Text('Entrar como invitado (probar guard)'),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            appState.isDarkMode
-                                ? Icons.dark_mode_rounded
-                                : Icons.light_mode_rounded,
-                            size: 18,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Modo oscuro',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Switch(
-                            value: appState.isDarkMode,
-                            onChanged: appState.setDarkMode,
-                          ),
-                        ],
+                        child: const Text('Explorar como invitado'),
                       ),
                     ],
                   ),
@@ -159,7 +166,7 @@ class LoginScreen extends StatelessWidget {
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

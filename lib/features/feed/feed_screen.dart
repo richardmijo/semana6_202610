@@ -64,7 +64,10 @@ class _FeedScreenState extends State<FeedScreen> {
           movie: movie,
           compactOverlay: !screenSize.isCompact,
           onOpenDetail: () => _openMovieDetail(movie),
-          onShareLink: () => showLinkSimulatorSheet(context),
+          onShareLink: () => showLinkSimulatorSheet(
+            context,
+            currentLocation: '/feed',
+          ),
         );
       },
     );
@@ -76,7 +79,7 @@ class _FeedScreenState extends State<FeedScreen> {
     //    - Derecha:   `Expanded(flex: 4, child: _ExpandedSidePanel(movie: currentMovie, onOpenDetail: () => _openMovieDetail(currentMovie)))`
     //    (¡La pieza LEGO `_ExpandedSidePanel` ya está lista aquí abajo!)
     // 2) Si `screenSize.isMedium` (600–839 dp):
-    //    Centra `reelPager` dentro de `ConstrainedBox(constraints: BoxConstraints(maxWidth: 460))`.
+    //    Centra `reelPager` dentro de `ConstrainedBox(constraints: BoxConstraints(maxWidth: 440))`.
     final _ = (currentMovie, _ExpandedSidePanel);
 
     return reelPager;
@@ -99,25 +102,29 @@ class _ExpandedSidePanel extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(0, 12, 16, 12),
+      margin: const EdgeInsets.fromLTRB(0, 8, 16, 12),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         children: [
           Row(
             children: [
-              Icon(Icons.view_sidebar_rounded, color: colorScheme.primary),
+              Icon(
+                Icons.view_sidebar_outlined,
+                size: 18,
+                color: colorScheme.primary,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Vista Expanded (≥ 840 dp)',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelLarge?.copyWith(
+                  style: textTheme.labelMedium?.copyWith(
                     color: colorScheme.primary,
                     fontWeight: FontWeight.w700,
                   ),
@@ -126,28 +133,49 @@ class _ExpandedSidePanel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            movie.title,
-            style: textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Dir. ${movie.director} • ${movie.year} • ${movie.duration}',
-            style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset(
+                  movie.posterAsset,
+                  width: 56,
+                  height: 78,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      movie.title,
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${movie.director} · ${movie.year} · ${movie.duration}',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           Text(movie.synopsis, style: textTheme.bodyMedium),
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
+            child: FilledButton(
               onPressed: onOpenDetail,
-              icon: const Icon(Icons.star_outline_rounded),
-              label: const Text('Abrir ficha y calificar'),
+              child: const Text('Abrir ficha y calificar'),
             ),
           ),
           const Divider(height: 28),
@@ -155,14 +183,14 @@ class _ExpandedSidePanel extends StatelessWidget {
             'Comentarios (${movie.comments.length})',
             style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           ...movie.comments.map(
             (comment) => Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(14),
+                color: colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

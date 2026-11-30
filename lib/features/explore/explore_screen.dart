@@ -37,33 +37,26 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final appState = AppStateScope.of(context);
     final movies = _filteredMovies;
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 52, 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 50, 16, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Cartelera TokTik',
               style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.4,
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              'Gira la pantalla para ver cómo LayoutBuilder calcula las columnas según el ancho disponible.',
-              style: textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             SizedBox(
-              height: 40,
+              height: 36,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: movieGenres.length,
@@ -73,6 +66,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   return FilterChip(
                     selected: genre == _selectedGenre,
                     label: Text(genre),
+                    visualDensity: VisualDensity.compact,
                     onSelected: (_) => setState(() => _selectedGenre = genre),
                   );
                 },
@@ -93,9 +87,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 itemCount: movies.length,
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2, // ❌ Fijo por ahora (cambiar en PASO 5)
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 0.72,
+                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 16,
+                  childAspectRatio: 0.62,
                 ),
                 itemBuilder: (context, index) {
                   final movie = movies[index];

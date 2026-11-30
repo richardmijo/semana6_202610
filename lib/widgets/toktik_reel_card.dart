@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/state/app_state.dart';
 import '../data/mock_movies.dart';
 
-/// Tarjeta principal de un clip de cine estilo TikTok (pieza LEGO lista).
+/// Tarjeta inmersiva de un reel de cine estilo TikTok (pieza LEGO lista).
 class TokTikReelCard extends StatefulWidget {
   const TokTikReelCard({
     super.key,
@@ -22,14 +22,119 @@ class TokTikReelCard extends StatefulWidget {
   State<TokTikReelCard> createState() => _TokTikReelCardState();
 }
 
-class _TokTikReelCardState extends State<TokTikReelCard> {
+class _TokTikReelCardState extends State<TokTikReelCard>
+    with SingleTickerProviderStateMixin {
   bool _isPlaying = true;
+  late final AnimationController _progressController;
+
+  @override
+  void initState() {
+    super.initState();
+    _progressController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 16),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _progressController.dispose();
+    super.dispose();
+  }
+
+  void _togglePlay() {
+    setState(() {
+      _isPlaying = !_isPlaying;
+      if (_isPlaying) {
+        _progressController.repeat();
+      } else {
+        _progressController.stop();
+      }
+    });
+  }
 
   String _formatCount(int count) {
     if (count >= 1000) {
-      return '${(count / 1000).toStringAsFixed(1)}k';
+      return '${(count / 1000).toStringAsFixed(1)}K';
     }
     return count.toString();
+  }
+
+  void _showCommentsSheet(BuildContext context) {
+    final movie = widget.movie;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final maxHeight = MediaQuery.sizeOf(sheetContext).height * 0.65;
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Comentarios (${movie.commentsCount})',
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  ...movie.comments.map(
+                    (comment) => Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CircleAvatar(
+                            radius: 16,
+                            backgroundColor: colorScheme.surfaceContainerHigh,
+                            child: Text(
+                              comment.author.substring(0, 1),
+                              style: textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${comment.author}  ${comment.handle}',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  comment.text,
+                                  style: textTheme.bodyMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -42,180 +147,157 @@ class _TokTikReelCardState extends State<TokTikReelCard> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return GestureDetector(
-      onTap: () => setState(() => _isPlaying = !_isPlaying),
+      onTap: _togglePlay,
+      onDoubleTap: () {
+        if (!isLiked) appState.toggleLike(movie.id);
+      },
       child: Container(
         margin: widget.compactOverlay
-            ? const EdgeInsets.all(12)
+            ? const EdgeInsets.fromLTRB(12, 8, 12, 12)
             : EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
+          color: Colors.black,
           borderRadius: widget.compactOverlay
-              ? BorderRadius.circular(24)
+              ? BorderRadius.circular(20)
               : BorderRadius.zero,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: movie.accentColors,
-          ),
         ),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Positioned(
-              right: -36,
-              top: 64,
-              child: Icon(
-                movie.icon,
-                size: 240,
-                color: Colors.white.withValues(alpha: 0.08),
+            AnimatedScale(
+              scale: _isPlaying ? 1.03 : 1.0,
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOutCubic,
+              child: Image.asset(
+                movie.posterAsset,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: movie.accentColors,
+                    ),
+                  ),
+                ),
               ),
             ),
+
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: const [0.0, 0.35, 0.72, 1.0],
+                  stops: const [0.0, 0.22, 0.56, 1.0],
                   colors: [
-                    Colors.black.withValues(alpha: 0.45),
+                    Colors.black.withValues(alpha: 0.55),
                     Colors.transparent,
-                    Colors.black.withValues(alpha: 0.35),
-                    Colors.black.withValues(alpha: 0.80),
+                    Colors.black.withValues(alpha: 0.18),
+                    Colors.black.withValues(alpha: 0.88),
                   ],
                 ),
               ),
             ),
 
-            // Centro: indicador de reproducción/pausa
-            Positioned.fill(
-              bottom: 150,
-              top: 48,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isShort = constraints.maxHeight < 210;
-                  return Center(
-                    child: SingleChildScrollView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            padding: EdgeInsets.all(isShort ? 12 : 20),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.black.withValues(
-                                alpha: _isPlaying ? 0.28 : 0.62,
-                              ),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.35),
-                                width: 1.5,
-                              ),
-                            ),
-                            child: Icon(
-                              _isPlaying
-                                  ? movie.icon
-                                  : Icons.play_arrow_rounded,
-                              size: isShort ? 30 : 46,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.45),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              _isPlaying
-                                  ? '▶ ${movie.clipTitle}'
-                                  : '⏸ En pausa • Toca para reanudar',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          if (!isShort) ...[
-                            const SizedBox(height: 12),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 32,
-                              ),
-                              child: Text(
-                                movie.quote,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.90),
-                                  fontSize: 14,
-                                  fontStyle: FontStyle.italic,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  );
-                },
+            if (!_isPlaying)
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.50),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.play_arrow_rounded,
+                    size: 46,
+                    color: Colors.white,
+                  ),
+                ),
               ),
-            ),
 
-            // Barra de acciones a la derecha (estilo TikTok)
             Positioned(
-              right: 12,
-              top: 44,
-              bottom: 20,
+              right: 10,
+              top: 56,
+              bottom: 18,
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _ReelActionButton(
+                      GestureDetector(
+                        onTap: widget.onOpenDetail,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.bottomCenter,
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 1.8,
+                                ),
+                                image: DecorationImage(
+                                  image: AssetImage(movie.posterAsset),
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: -7,
+                              child: Container(
+                                width: 18,
+                                height: 18,
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.add_rounded,
+                                  size: 13,
+                                  color: colorScheme.onPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      _ReelActionIcon(
                         icon: isLiked
                             ? Icons.favorite_rounded
                             : Icons.favorite_border_rounded,
                         label: _formatCount(
                           movie.likesCount + (isLiked ? 1 : 0),
                         ),
-                        iconColor: isLiked ? colorScheme.primary : Colors.white,
+                        color: isLiked ? const Color(0xFFFF2D55) : Colors.white,
                         onTap: () => appState.toggleLike(movie.id),
                       ),
-                      const SizedBox(height: 12),
-                      _ReelActionButton(
+                      const SizedBox(height: 16),
+                      _ReelActionIcon(
+                        icon: Icons.chat_bubble_outline_rounded,
+                        label: _formatCount(movie.commentsCount),
+                        color: Colors.white,
+                        onTap: () => _showCommentsSheet(context),
+                      ),
+                      const SizedBox(height: 16),
+                      _ReelActionIcon(
                         icon: isSaved
                             ? Icons.bookmark_rounded
                             : Icons.bookmark_border_rounded,
-                        label: isSaved ? 'Guardada' : 'Guardar',
-                        iconColor: isSaved
-                            ? colorScheme.tertiaryContainer
-                            : Colors.white,
+                        label: isSaved ? 'En lista' : 'Guardar',
+                        color: isSaved ? const Color(0xFFFFC107) : Colors.white,
                         onTap: () => appState.toggleSaved(movie.id),
                       ),
-                      const SizedBox(height: 12),
-                      _ReelActionButton(
-                        icon: Icons.movie_filter_rounded,
-                        label: 'Ver ficha',
-                        iconColor: Colors.white,
-                        highlightColor: colorScheme.primary,
-                        onTap: widget.onOpenDetail,
-                      ),
-                      const SizedBox(height: 12),
-                      _ReelActionButton(
-                        icon: Icons.link_rounded,
+                      const SizedBox(height: 16),
+                      _ReelActionIcon(
+                        icon: Icons.near_me_outlined,
                         label: 'Link',
-                        iconColor: Colors.white,
+                        color: Colors.white,
                         onTap: widget.onShareLink,
                       ),
                     ],
@@ -224,15 +306,111 @@ class _TokTikReelCardState extends State<TokTikReelCard> {
               ),
             ),
 
-            // Tarjeta inferior de información (¡AQUÍ ESTÁ EL PASO 2!)
             Positioned(
-              left: 14,
-              right: 84,
-              bottom: 20,
-              child: ReelInfoCard(
-                movie: movie,
-                userRating: userRating,
-                onOpenDetail: widget.onOpenDetail,
+              left: 16,
+              right: 76,
+              bottom: 18,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${movie.directorHandle}  •  ${movie.year}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      shadows: [Shadow(blurRadius: 6, color: Colors.black87)],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    movie.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.4,
+                      shadows: [Shadow(blurRadius: 8, color: Colors.black87)],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    movie.synopsis,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.88),
+                      fontSize: 13,
+                      height: 1.3,
+                      shadows: const [
+                        Shadow(blurRadius: 6, color: Colors.black87),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    movie.tags.join('  '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.music_note_rounded,
+                        size: 14,
+                        color: Colors.white70,
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          movie.soundtrack,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  // ¡AQUÍ ESTÁ EL PASO 2 (La barra rebelde)!
+                  ReelInfoCard(
+                    movie: movie,
+                    userRating: userRating,
+                    onOpenDetail: widget.onOpenDetail,
+                  ),
+                ],
+              ),
+            ),
+
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: AnimatedBuilder(
+                animation: _progressController,
+                builder: (context, _) {
+                  return LinearProgressIndicator(
+                    value: _progressController.value,
+                    minHeight: 2.2,
+                    backgroundColor: Colors.white.withValues(alpha: 0.18),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      Colors.white.withValues(alpha: 0.90),
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -245,16 +423,15 @@ class _TokTikReelCardState extends State<TokTikReelCard> {
 /// ============================================================================
 /// LA "TARJETA REBELDE" — BUG DIDÁCTICO DEL PASO 2
 /// ============================================================================
-/// Al activar el Modo Oscuro (PASO 1), nota cómo esta tarjeta queda blanca
-/// brillante y con colores quemados (Colors.white, Colors.black87, Colors.grey).
+/// Al activar el Modo Oscuro (PASO 1), nota cómo esta barra queda blanca
+/// brillante porque tiene colores quemados (`Colors.white`, `Colors.black87`).
 ///
 /// TODO PASO 2:
-/// Reemplaza TODOS los colores quemados por roles de `Theme.of(context).colorScheme`:
-/// - Fondo tarjeta: colorScheme.surfaceContainerHighest.withValues(alpha: 0.92)
-/// - Badge género:  colorScheme.primaryContainer / colorScheme.onPrimaryContainer
-/// - Título y nota: colorScheme.onSurface
-/// - Sinopsis:      colorScheme.onSurfaceVariant
-/// - Tags/estrella: colorScheme.primary
+/// Reemplaza los colores quemados por roles de `Theme.of(context).colorScheme`:
+/// - Fondo:  `colorScheme.surfaceContainerHigh.withValues(alpha: 0.92)`
+/// - Ícono:  `colorScheme.primary`
+/// - Texto:  `colorScheme.onSurface`
+/// - Flecha: `colorScheme.onSurfaceVariant`
 class ReelInfoCard extends StatelessWidget {
   const ReelInfoCard({
     super.key,
@@ -274,100 +451,40 @@ class ReelInfoCard extends StatelessWidget {
     return Material(
       // ❌ BUG INTENCIONAL (PASO 2): color quemado que ignora el Modo Oscuro
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         onTap: onOpenDetail,
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          child: Row(
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      // ❌ BUG INTENCIONAL (PASO 2)
-                      color: Colors.red.shade100,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '${movie.genre} • ${movie.year}',
-                      style: textTheme.labelSmall?.copyWith(
-                        // ❌ BUG INTENCIONAL (PASO 2)
-                        color: Colors.red.shade900,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.star_rounded,
-                        size: 15,
-                        // ❌ BUG INTENCIONAL (PASO 2)
-                        color: Colors.red,
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        userRating != null
-                            ? '${movie.rating} (Tú: $userRating★)'
-                            : '${movie.rating}',
-                        style: textTheme.labelMedium?.copyWith(
-                          // ❌ BUG INTENCIONAL (PASO 2)
-                          color: Colors.black87,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              const Icon(
+                Icons.local_movies_rounded,
+                size: 16,
+                // ❌ BUG INTENCIONAL (PASO 2)
+                color: Colors.red,
               ),
-              const SizedBox(height: 6),
-              Text(
-                movie.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.titleMedium?.copyWith(
-                  // ❌ BUG INTENCIONAL (PASO 2)
-                  color: Colors.black,
-                  fontWeight: FontWeight.w800,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  userRating != null
+                      ? 'Ver ficha  •  ${movie.duration}  •  Tu nota: $userRating★'
+                      : 'Ver ficha completa  •  ${movie.genre}  •  ★ ${movie.rating}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelMedium?.copyWith(
+                    // ❌ BUG INTENCIONAL (PASO 2)
+                    color: Colors.black87,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                movie.synopsis,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall?.copyWith(
-                  // ❌ BUG INTENCIONAL (PASO 2)
-                  color: Colors.grey.shade700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                children: movie.tags
-                    .map(
-                      (tag) => Text(
-                        tag,
-                        style: textTheme.labelSmall?.copyWith(
-                          // ❌ BUG INTENCIONAL (PASO 2)
-                          color: Colors.red,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    )
-                    .toList(),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                // ❌ BUG INTENCIONAL (PASO 2)
+                color: Colors.black54,
               ),
             ],
           ),
@@ -377,51 +494,47 @@ class ReelInfoCard extends StatelessWidget {
   }
 }
 
-class _ReelActionButton extends StatelessWidget {
-  const _ReelActionButton({
+class _ReelActionIcon extends StatelessWidget {
+  const _ReelActionIcon({
     required this.icon,
     required this.label,
-    required this.iconColor,
+    required this.color,
     required this.onTap,
-    this.highlightColor,
   });
 
   final IconData icon;
   final String label;
-  final Color iconColor;
-  final Color? highlightColor;
+  final Color color;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Material(
-          color: (highlightColor ?? Colors.black).withValues(
-            alpha: highlightColor != null ? 0.90 : 0.45,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            color: color,
+            size: 30,
+            shadows: const [
+              Shadow(blurRadius: 10, color: Colors.black54),
+            ],
           ),
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Icon(icon, color: iconColor, size: 24),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              shadows: [Shadow(blurRadius: 6, color: Colors.black87)],
             ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

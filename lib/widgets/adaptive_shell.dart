@@ -32,7 +32,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     return AdaptiveShell(
       selectedIndex: _selectedIndex,
       onSelectTab: (index) => setState(() => _selectedIndex = index),
-      currentRoute: const ['feed', 'explore', 'profile'][_selectedIndex],
+      currentRoute: const ['/feed', '/explore', '/profile'][_selectedIndex],
       child: IndexedStack(
         index: _selectedIndex,
         children: _pages,
@@ -59,13 +59,13 @@ class AdaptiveShell extends StatelessWidget {
   static const _destinations = [
     (
       label: 'Para ti',
-      icon: Icons.play_circle_outline_rounded,
-      selectedIcon: Icons.play_circle_filled_rounded,
+      icon: Icons.play_arrow_outlined,
+      selectedIcon: Icons.play_arrow_rounded,
     ),
     (
       label: 'Explorar',
-      icon: Icons.grid_view_outlined,
-      selectedIcon: Icons.grid_view_rounded,
+      icon: Icons.explore_outlined,
+      selectedIcon: Icons.explore_rounded,
     ),
     (
       label: 'Perfil',
@@ -96,8 +96,8 @@ class AdaptiveShell extends StatelessWidget {
                 _QuickTopButton(
                   tooltip: 'Cambiar modo claro / oscuro',
                   icon: appState.isDarkMode
-                      ? Icons.light_mode_rounded
-                      : Icons.dark_mode_rounded,
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined,
                   onTap: appState.toggleThemeMode,
                 ),
                 const SizedBox(width: 8),
@@ -122,23 +122,29 @@ class AdaptiveShell extends StatelessWidget {
     // con un `Row` que tenga un `NavigationRail` a la izquierda
     // (`extended: screenSize.isExpanded`, `labelType` adecuado) + VerticalDivider
     // + `Expanded(child: bodyWithInspector)`.
-    // Pista: usa `screenSize`, `colorScheme`, `selectedIndex`, `onSelectTab` y `_destinations`.
-    final _ = (screenSize, colorScheme);
+    final _ = screenSize;
 
     return Scaffold(
       body: bodyWithInspector,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: onSelectTab,
-        destinations: _destinations
-            .map(
-              (d) => NavigationDestination(
-                icon: Icon(d.icon),
-                selectedIcon: Icon(d.selectedIcon),
-                label: d.label,
-              ),
-            )
-            .toList(),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: onSelectTab,
+          destinations: _destinations
+              .map(
+                (d) => NavigationDestination(
+                  icon: Icon(d.icon),
+                  selectedIcon: Icon(d.selectedIcon),
+                  label: d.label,
+                ),
+              )
+              .toList(),
+        ),
       ),
     );
   }
@@ -157,22 +163,19 @@ class _QuickTopButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: colorScheme.inverseSurface.withValues(alpha: 0.85),
-        shape: const CircleBorder(),
+        color: Colors.black.withValues(alpha: 0.56),
+        shape: CircleBorder(
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
+        ),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Icon(
-              icon,
-              size: 18,
-              color: colorScheme.onInverseSurface,
-            ),
+            padding: const EdgeInsets.all(7),
+            child: Icon(icon, size: 17, color: Colors.white),
           ),
         ),
       ),

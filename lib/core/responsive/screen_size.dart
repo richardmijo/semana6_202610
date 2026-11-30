@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 /// Clases de tamaño oficiales de Material 3 (Window Size Classes):
@@ -16,7 +18,9 @@ enum ScreenSize {
   // - >= 840       -> ScreenSize.expanded
   // Luego gira el celular/emulador y mira cómo cambia el chip superior.
   static ScreenSize fromWidth(double width) {
-    return ScreenSize.compact;
+    if(width<600) return ScreenSize.compact;
+    if(width<840) return ScreenSize.medium;
+    return ScreenSize.expanded;
   }
 
   /// Usa MediaQuery.sizeOf(context) para leer el tamaño de la ventana entera

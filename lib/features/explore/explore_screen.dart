@@ -73,30 +73,56 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
             const SizedBox(height: 12),
-
-            // TODO PASO 5 (LayoutBuilder):
-            // Envuelve el contenido dentro de un `LayoutBuilder(builder: (context, constraints) { ... })`.
-            // Usa `constraints.maxWidth` (¡no MediaQuery!) para calcular:
-            //   - < 520  -> 2 columnas
-            //   - < 820  -> 3 columnas
-            //   - >= 820 -> 4 columnas
-            // Muestra también un badge con `constraints.maxWidth.toInt()` para compararlo
-            // con el ancho total de MediaQuery que sale en el chip superior.
             Expanded(
-              child: GridView.builder(
-                itemCount: movies.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2, // ❌ Fijo por ahora (cambiar en PASO 5)
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 0.62,
-                ),
-                itemBuilder: (context, index) {
-                  final movie = movies[index];
-                  return MoviePosterTile(
-                    movie: movie,
-                    userRating: appState.ratingFor(movie.id),
-                    onTap: () => _openMovie(movie),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final maxWidth = constraints.maxWidth;
+                  final crossAxisCount = switch (maxWidth) {
+                    >= 820 => 4,
+                    >= 520 => 3,
+                    _ => 2,
+                  };
+                  final colorScheme = Theme.of(context).colorScheme;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: colorScheme.outlineVariant),
+                        ),
+                        child: Text(
+                          'LayoutBuilder: ${maxWidth.toInt()} px · $crossAxisCount cols',
+                          style: textTheme.labelSmall,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: GridView.builder(
+                          itemCount: movies.length,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: crossAxisCount,
+                                crossAxisSpacing: 14,
+                                mainAxisSpacing: 16,
+                                childAspectRatio: 0.62,
+                              ),
+                          itemBuilder: (context, index) {
+                            final movie = movies[index];
+                            return MoviePosterTile(
+                              movie: movie,
+                              onTap: () => _openMovie(movie),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),

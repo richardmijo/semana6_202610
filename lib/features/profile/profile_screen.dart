@@ -104,6 +104,7 @@ class ProfileScreen extends StatelessWidget {
                           avatar: CircleAvatar(backgroundColor: option.color),
                           label: Text(option.name),
                           onSelected: (_) {
+                            appState.setSeedColor(option.color);
                             // TODO PASO 3:
                             // Cambia el color semilla en vivo con:
                             //   appState.setSeedColor(option.color);

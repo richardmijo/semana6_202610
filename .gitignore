@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Guía privada del docente (no subir a main)
+GUIA_DOCENTE_TOKTIK.docx

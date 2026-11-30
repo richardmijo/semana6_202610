@@ -25,7 +25,9 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 28,
-                    backgroundColor: colorScheme.primary.withValues(alpha: 0.14),
+                    backgroundColor: colorScheme.primary.withValues(
+                      alpha: 0.14,
+                    ),
                     child: Text(
                       'CU',
                       style: textTheme.titleMedium?.copyWith(
@@ -104,6 +106,7 @@ class ProfileScreen extends StatelessWidget {
                           avatar: CircleAvatar(backgroundColor: option.color),
                           label: Text(option.name),
                           onSelected: (_) {
+                            appState.setSeedColor(option.color);
                             // TODO PASO 3:
                             // Cambia el color semilla en vivo con:
                             //   appState.setSeedColor(option.color);
@@ -242,10 +245,7 @@ class ProfileScreen extends StatelessWidget {
 }
 
 class _SectionContainer extends StatelessWidget {
-  const _SectionContainer({
-    required this.title,
-    required this.child,
-  });
+  const _SectionContainer({required this.title, required this.child});
 
   final String title;
   final Widget child;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../core/state/app_state.dart';
 import '../../data/mock_movies.dart';
@@ -83,24 +84,56 @@ class _ExploreScreenState extends State<ExploreScreen> {
             // Muestra también un badge con `constraints.maxWidth.toInt()` para compararlo
             // con el ancho total de MediaQuery que sale en el chip superior.
             Expanded(
-              child: GridView.builder(
-                itemCount: movies.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2, // ❌ Fijo por ahora (cambiar en PASO 5)
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 0.62,
-                ),
-                itemBuilder: (context, index) {
-                  final movie = movies[index];
-                  return MoviePosterTile(
-                    movie: movie,
-                    userRating: appState.ratingFor(movie.id),
-                    onTap: () => _openMovie(movie),
+              child: LayoutBuilder(
+                builder: (context, constrainst) {
+                  final maxWidth = constrainst.maxWidth;
+                  final crossAxisCount = switch(maxWidth){
+                    <520 =>2,
+                    <800 =>3,
+                    _ => 4
+                  };
+                  final ColorScheme = Theme.of(context).colorScheme;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container( 
+                        padding: EdgeInsets.symmetric(horizontal: 10, vertical:5),
+                        margin : EdgeInsets.only(bottom:12),
+                        decoration: BoxDecoration(
+                          color: ColorScheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: ColorScheme.outlineVariant),
+                        ),
+                        child: Text(
+                          'LayoutBuilder: ${maxWidth.toInt()} - dp -> $crossAxisCount columnas '
+                        ),
+                      ),
+
+                      Expanded(
+                        child: GridView.builder(
+                          itemCount: movies.length,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: crossAxisCount,
+                            crossAxisSpacing: 14,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: 0.62
+                            ), 
+                          itemBuilder: (context, index){
+                            final movie=movies[index];
+                            return MoviePosterTile(
+                              movie: movie,
+                              onTap: () => _openMovie(movie),
+                              );
+                          }
+                          )
+                        ),
+                    ],
+
                   );
+
                 },
               ),
-            ),
+            ), //panel o layout que ocupa todo el ancho del dispositivo
           ],
         ),
       ),

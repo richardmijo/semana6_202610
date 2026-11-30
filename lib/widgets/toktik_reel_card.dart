@@ -446,11 +446,12 @@ class ReelInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Material(
       // ❌ BUG INTENCIONAL (PASO 2): color quemado que ignora el Modo Oscuro
-      color: Colors.white,
+      color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.92),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -459,11 +460,11 @@ class ReelInfoCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.local_movies_rounded,
                 size: 16,
                 // ❌ BUG INTENCIONAL (PASO 2)
-                color: Colors.red,
+                color: colorScheme.primary
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -480,11 +481,11 @@ class ReelInfoCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
                 // ❌ BUG INTENCIONAL (PASO 2)
-                color: Colors.black54,
+                color: colorScheme.onSurfaceVariant,
               ),
             ],
           ),

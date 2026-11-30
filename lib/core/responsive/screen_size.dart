@@ -15,7 +15,9 @@ enum ScreenSize {
   // - width < 840  -> ScreenSize.medium
   // - >= 840       -> ScreenSize.expanded
   // Luego gira el celular/emulador y mira cómo cambia el chip superior.
-  static ScreenSize fromWidth(double width) {
+  static ScreenSize fromWidth(double width) { 
+    if(width < 600) return ScreenSize.compact;
+    if(width < 840) return ScreenSize.medium;
     return ScreenSize.compact;
   }
 

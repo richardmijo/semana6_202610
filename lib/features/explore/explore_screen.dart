@@ -121,6 +121,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             final movie = movies[index];
                             return MoviePosterTile(
                               movie: movie,
+                              userRating: appState.ratingFor(movie.id),
                               onTap: () => _openMovie(movie),
                             ); //moviePosterTitle
                           })

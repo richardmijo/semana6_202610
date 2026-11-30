@@ -47,6 +47,8 @@ class _TokTikAppState extends State<TokTikApp> {
             title: 'TokTik • Cine',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(_appState.seedColor),
+            darkTheme: AppTheme.dark(_appState.seedColor),
+            themeMode: _appState.themeMode,
             // TODO PASO 1C (Lunes - Modo Oscuro):
             // Descomenta / agrega estas 2 líneas después de completar AppTheme.dark:
             // darkTheme: AppTheme.dark(_appState.seedColor),

@@ -80,7 +80,34 @@ class _FeedScreenState extends State<FeedScreen> {
     //    (¡La pieza LEGO `_ExpandedSidePanel` ya está lista aquí abajo!)
     // 2) Si `screenSize.isMedium` (600–839 dp):
     //    Centra `reelPager` dentro de `ConstrainedBox(constraints: BoxConstraints(maxWidth: 440))`.
-    final _ = (currentMovie, _ExpandedSidePanel);
+    if (screenSize.isExpanded) {
+      return Row(
+        children: [
+          Expanded(flex: 5, child: reelPager),
+          Expanded(
+            flex: 4,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 44),
+                child: _ExpandedSidePanel(
+                  movie: currentMovie,
+                  onOpenDetail: () => _openMovieDetail(currentMovie),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (screenSize.isMedium) {
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: reelPager,
+        ),
+      );
+    }
 
     return reelPager;
   }

@@ -35,7 +35,11 @@ class AppTheme {
   // y usa `_neutralDark(base)` + `_buildTheme(colorScheme)`.
   // Luego conéctalo en `lib/main.dart` con `darkTheme` y `themeMode`.
   static ThemeData dark(Color seedColor) {
-    return light(seedColor);
+    final base = ColorScheme.fromSeed(
+        seedColor: seedColor,
+        brightness: Brightness.dark
+    );
+    return _buildTheme(_neutralDark(base));
   }
 
   static ColorScheme _neutralLight(ColorScheme base) => base.copyWith(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../core/responsive/screen_inspector_overlay.dart';
-import '../core/responsive/screen_size.dart';
 import '../core/state/app_state.dart';
 import '../features/explore/explore_screen.dart';
 import '../features/feed/feed_screen.dart';
@@ -76,7 +75,6 @@ class AdaptiveShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenSize = ScreenSize.fromContext(context);
     final appState = AppStateScope.of(context);
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -116,14 +114,8 @@ class AdaptiveShell extends StatelessWidget {
       ],
     );
 
-    // TODO PASO 6A:
-    // Actualmente SIEMPRE se muestra NavigationBar abajo, incluso en horizontal/tablet.
-    // Cuando `!screenSize.isCompact` (Medium o Expanded), devuelve un Scaffold
-    // con un `Row` que tenga un `NavigationRail` a la izquierda
-    // (`extended: screenSize.isExpanded`, `labelType` adecuado) + VerticalDivider
-    // + `Expanded(child: bodyWithInspector)`.
-    final _ = screenSize;
-
+    // La barra de navegación (Para ti / Explorar / Perfil) se mantiene siempre
+    // en el pie de página, en todos los tamaños de pantalla.
     return Scaffold(
       body: bodyWithInspector,
       bottomNavigationBar: DecoratedBox(

@@ -4,13 +4,17 @@ import '../../data/mock_movies.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/error/not_found_screen.dart';
 import '../../features/explore/explore_screen.dart';
+import '../../features/feed/feed_screen.dart';
 import '../../features/movie_detail/movie_detail_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../widgets/adaptive_shell.dart';
 import 'app_routes.dart';
 
 /// Archivo de rutas nombradas para **Navigator 1.0** (`onGenerateRoute`).
-/// Aquí centralizamos qué pantalla abre cada constante de `AppRoutes`.
+///
+/// Sirve para comparar en clase cómo se centralizan rutas con Navigator 1.0
+/// (`Navigator.pushNamed`, `pushReplacementNamed`, `pushNamedAndRemoveUntil`)
+/// frente a la versión declarativa en `app_router.dart` con `go_router`.
 class NavigatorRoutes {
   const NavigatorRoutes._();
 
@@ -40,13 +44,20 @@ class NavigatorRoutes {
           builder: (_) => const ProfileScreen(),
         );
 
-      // TODO PASO 3A (Navigator 1.0 - ruta con argumentos):
-      // Agrega el `case AppRoutes.movieDetail:` leyendo `final movie = settings.arguments;`
-      // Si `movie is Movie`, retorna:
-      //   MaterialPageRoute<int>(
-      //     settings: settings,
-      //     builder: (_) => MovieDetailScreen(movie: movie),
-      //   );
+      case AppRoutes.movieDetail:
+        final movie = settings.arguments;
+        if (movie is Movie) {
+          return MaterialPageRoute<int>(
+            settings: settings,
+            builder: (_) => MovieDetailScreen(movie: movie),
+          );
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => NotFoundScreen(
+            attemptedRoute: settings.name ?? 'sin-argumento',
+          ),
+        );
 
       default:
         return MaterialPageRoute<void>(
@@ -59,6 +70,6 @@ class NavigatorRoutes {
   }
 }
 
-// Referencias para evitar avisos antes de completar el PASO 3A:
+// Referencia de apoyo para mantener claro el mapa de pantallas.
 // ignore: unused_element
-const _legoReferences = [Movie, MovieDetailScreen];
+const _navigatorScreens = [FeedScreen];

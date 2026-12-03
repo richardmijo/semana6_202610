@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/router/app_routes.dart';
@@ -11,7 +12,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Provider: `context.watch<AppState>()` redibuja el perfil si cambian likes, tema o lista.
+    // Provider: context.watch redibuja esta pantalla cuando cambian likes, tema o lista.
     final appState = context.watch<AppState>();
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -23,6 +24,7 @@ class ProfileScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 52, 16, 28),
             children: [
+              // Cabecera de perfil limpia
               Row(
                 children: [
                   CircleAvatar(
@@ -49,7 +51,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${appState.totalLikes} likes · '
+                          '${appState.likedMovieIds.length} likes · '
                           '${appState.savedMovieIds.length} en lista · '
                           '${appState.userRatings.length} calificadas',
                           style: textTheme.bodySmall?.copyWith(
@@ -63,8 +65,9 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
+              // Bloque 1: Laboratorio de Tema, Roles de Color y Contraste
               _SectionContainer(
-                title: 'Apariencia y contraste (ThemeData + Provider)',
+                title: 'Apariencia y contraste (ThemeData)',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -150,6 +153,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
+              // Películas guardadas con mini pósteres reales
               if (appState.savedMovieIds.isNotEmpty) ...[
                 _SectionContainer(
                   title: 'Mi lista guardada',
@@ -174,10 +178,8 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         subtitle: Text('${movie.genre} · ${movie.year}'),
                         trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () {
-                          // TODO PASO 6B (go_router):
-                          // context.push(AppRoutes.movieDetailPath(movie.id));
-                        },
+                        onTap: () =>
+                            context.push(AppRoutes.movieDetailPath(movie.id)),
                       );
                     }).toList(),
                   ),
@@ -185,13 +187,14 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 16),
               ],
 
+              // Sesión y Guard
               _SectionContainer(
-                title: 'Sesión y pila de navegación',
+                title: 'Sesión y guard de rutas',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'PASO 4B limpia toda la pila en Navigator 1.0. PASO 5/6 protege /profile con go_router.',
+                      'Al cerrar sesión, go_router redirige automáticamente a /login y protege /profile.',
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -204,15 +207,10 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       onPressed: () {
                         context.read<AppState>().setLoggedIn(false);
-                        // TODO PASO 4B (Navigator 1.0):
-                        // Cambia `pushNamed` por `Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false)`.
-                        //
-                        // TODO PASO 6B (go_router):
-                        // Reemplázalo por `context.go(AppRoutes.login)`.
-                        Navigator.pushNamed(context, AppRoutes.login);
+                        context.go(AppRoutes.login);
                       },
                       icon: const Icon(Icons.logout_rounded, size: 18),
-                      label: const Text('Cerrar sesión / Ir a Login'),
+                      label: const Text('Cerrar sesión'),
                     ),
                   ],
                 ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/router/app_routes.dart';
@@ -117,16 +118,7 @@ class LoginScreen extends StatelessWidget {
                       FilledButton(
                         onPressed: () {
                           context.read<AppState>().setLoggedIn(true);
-                          // ❌ BUG INTENCIONAL (PASO 4A - Navigator 1.0):
-                          // Usa pushNamed: al entrar al Feed y presionar "Atrás"
-                          // ¡regresa al Login!
-                          //
-                          // TODO PASO 4A (Navigator 1.0):
-                          // Cambia `Navigator.pushNamed` por `Navigator.pushReplacementNamed`.
-                          //
-                          // TODO PASO 6B (go_router):
-                          // Reemplázalo por `context.go(AppRoutes.feed)`.
-                          Navigator.pushNamed(context, AppRoutes.feed);
+                          context.go(AppRoutes.feed);
                         },
                         child: const Text(
                           'Continuar a TokTik',
@@ -143,12 +135,7 @@ class LoginScreen extends StatelessWidget {
                         ),
                         onPressed: () {
                           context.read<AppState>().setLoggedIn(false);
-                          // TODO PASO 6B (go_router):
-                          // Reemplaza por `context.go(AppRoutes.feed)` para probar el guard.
-                          Navigator.pushReplacementNamed(
-                            context,
-                            AppRoutes.feed,
-                          );
+                          context.go(AppRoutes.feed);
                         },
                         child: const Text('Explorar como invitado'),
                       ),

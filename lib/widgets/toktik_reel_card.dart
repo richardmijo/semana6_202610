@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../core/state/app_state.dart';
 import '../data/mock_movies.dart';
 
-/// Tarjeta inmersiva de un reel de cine estilo TikTok (pieza LEGO lista).
+/// Tarjeta inmersiva de un reel de cine estilo TikTok.
+/// Usa fotogramas 9:16 reales (assets/posters/), tipografía editorial directa
+/// sobre viñeta oscura y barra lateral limpia al estilo de apps nativas.
 class TokTikReelCard extends StatefulWidget {
   const TokTikReelCard({
     super.key,
@@ -140,7 +142,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
 
   @override
   Widget build(BuildContext context) {
-    // Provider: `context.watch<AppState>()` escucha cambios y redibuja esta tarjeta.
+    // Provider: context.watch escucha cambios de likes, guardados y notas.
     final appState = context.watch<AppState>();
     final movie = widget.movie;
     final isLiked = appState.isLiked(movie.id);
@@ -167,6 +169,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
         child: Stack(
           fit: StackFit.expand,
           children: [
+            // Fotograma cinematográfico 9:16 real a pantalla completa
             AnimatedScale(
               scale: _isPlaying ? 1.03 : 1.0,
               duration: const Duration(milliseconds: 600),
@@ -186,6 +189,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
               ),
             ),
 
+            // Viñeta cinemática sutil (superior e inferior para legibilidad natural)
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -202,6 +206,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
               ),
             ),
 
+            // Ícono discreto de Play SOLO cuando el clip está en pausa
             if (!_isPlaying)
               Center(
                 child: Container(
@@ -218,6 +223,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
                 ),
               ),
 
+            // Barra de acciones lateral derecha (estilo nativo TikTok)
             Positioned(
               right: 10,
               top: 56,
@@ -228,6 +234,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      // Mini póster circular del canal/director
                       GestureDetector(
                         onTap: widget.onOpenDetail,
                         child: Stack(
@@ -277,21 +284,8 @@ class _TokTikReelCardState extends State<TokTikReelCard>
                           movie.likesCount + (isLiked ? 1 : 0),
                         ),
                         color: isLiked ? const Color(0xFFFF2D55) : Colors.white,
-                        onTap: () {
-                          // TODO PASO 2 (Provider — ejecutar acción con context.read):
-                          // Llama `context.read<AppState>().toggleLike(movie.id);`
-                          // y observa cómo cambia este corazón Y el badge de Perfil al mismo tiempo.
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(
-                              const SnackBar(
-                                behavior: SnackBarBehavior.floating,
-                                content: Text(
-                                  'TODO PASO 2: Conectar context.read<AppState>().toggleLike(movie.id)',
-                                ),
-                              ),
-                            );
-                        },
+                        onTap: () =>
+                            context.read<AppState>().toggleLike(movie.id),
                       ),
                       const SizedBox(height: 16),
                       _ReelActionIcon(
@@ -323,6 +317,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
               ),
             ),
 
+            // Contenido editorial inferior izquierdo (directo sobre el video)
             Positioned(
               left: 16,
               right: 76,
@@ -402,6 +397,8 @@ class _TokTikReelCardState extends State<TokTikReelCard>
                     ],
                   ),
                   const SizedBox(height: 10),
+                  // Barra compacta de ficha (usa roles de ColorScheme para
+                  // adaptarse automáticamente entre modo claro y oscuro)
                   ReelInfoCard(
                     movie: movie,
                     userRating: userRating,
@@ -411,6 +408,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
               ),
             ),
 
+            // Barra de progreso fina de 2px al fondo (como reels reales)
             Positioned(
               left: 0,
               right: 0,
@@ -436,6 +434,9 @@ class _TokTikReelCardState extends State<TokTikReelCard>
   }
 }
 
+/// Barra compacta de "Ver ficha" al pie del reel.
+/// SOLUCIÓN: Usa roles semánticos de `Theme.of(context).colorScheme` para
+/// mantener un contraste impecable en modo claro y modo oscuro.
 class ReelInfoCard extends StatelessWidget {
   const ReelInfoCard({
     super.key,

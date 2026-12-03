@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/router/app_routes.dart';
@@ -54,10 +55,11 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                     size: 20,
                   ),
                   onPressed: () {
-                    // En Navigator 1.0: `Navigator.pop(context)`.
-                    // En PASO 6 (go_router): si `context.canPop()` usa `context.pop()`,
-                    // si no `context.go(AppRoutes.feed)`.
-                    Navigator.maybePop(context);
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.feed);
+                    }
                   },
                 ),
               ),
@@ -74,7 +76,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       isSaved
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
-                      color: isSaved ? const Color(0xFFFFC107) : Colors.white,
+                      color: isSaved
+                          ? const Color(0xFFFFC107)
+                          : Colors.white,
                       size: 20,
                     ),
                     onPressed: () =>
@@ -198,7 +202,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Bloque de calificación (PASO 3C)
+                      // Bloque de calificación (devuelve resultado con pop)
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -247,19 +251,14 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               width: double.infinity,
                               child: FilledButton(
                                 onPressed: () {
-                                  // TODO PASO 3C (Devolver datos con pop):
-                                  // Guarda en Provider y devuelve `_selectedStars`:
-                                  //   context.read<AppState>().setRating(movie.id, _selectedStars);
-                                  //   Navigator.pop(context, _selectedStars);
-                                  // (En PASO 6 con go_router: `context.pop(_selectedStars)`).
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      behavior: SnackBarBehavior.floating,
-                                      content: Text(
-                                        'TODO PASO 3C: Devolver $_selectedStars★ con Navigator.pop',
-                                      ),
-                                    ),
-                                  );
+                                  context
+                                      .read<AppState>()
+                                      .setRating(movie.id, _selectedStars);
+                                  if (context.canPop()) {
+                                    context.pop(_selectedStars);
+                                  } else {
+                                    context.go(AppRoutes.feed);
+                                  }
                                 },
                                 child: Text(
                                   'Guardar $_selectedStars ★ y volver',
@@ -275,7 +274,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       const SizedBox(height: 28),
 
                       Text(
-                        'Más en cartelera (PASO 6: push vs go)',
+                        'Más en cartelera (push vs go)',
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -294,49 +293,44 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               ),
                             ),
                             child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 4,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            leading: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.asset(
+                                other.posterAsset,
+                                width: 42,
+                                height: 56,
+                                fit: BoxFit.cover,
                               ),
-                              leading: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: Image.asset(
-                                  other.posterAsset,
-                                  width: 42,
-                                  height: 56,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              title: Text(
-                                other.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              subtitle: Text(
-                                AppRoutes.movieDetailPath(other.id),
-                              ),
-                              trailing: Wrap(
-                                spacing: 4,
-                                children: [
-                                  TextButton(
-                                    onPressed: () {
-                                      // TODO PASO 6B:
-                                      // context.push(AppRoutes.movieDetailPath(other.id));
-                                    },
-                                    child: const Text('push'),
+                            ),
+                            title: Text(
+                              other.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            subtitle: Text(AppRoutes.movieDetailPath(other.id)),
+                            trailing: Wrap(
+                              spacing: 4,
+                              children: [
+                                TextButton(
+                                  onPressed: () => context.push(
+                                    AppRoutes.movieDetailPath(other.id),
                                   ),
-                                  FilledButton.tonal(
-                                    onPressed: () {
-                                      // TODO PASO 6B:
-                                      // context.go(AppRoutes.movieDetailPath(other.id));
-                                    },
-                                    child: const Text('go'),
+                                  child: const Text('push'),
+                                ),
+                                FilledButton.tonal(
+                                  onPressed: () => context.go(
+                                    AppRoutes.movieDetailPath(other.id),
                                   ),
-                                ],
-                              ),
+                                  child: const Text('go'),
+                                ),
+                              ],
+                            ),
                             ),
                           ),
                         ),

@@ -49,3 +49,4 @@ app.*.map.json
 
 # Guía privada del docente (no subir a main)
 GUIA_DOCENTE_TOKTIK.docx
+~$*.docx

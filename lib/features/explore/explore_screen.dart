@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/router/app_routes.dart';
@@ -22,21 +23,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   Future<void> _openMovie(Movie movie) async {
-    // TODO PASO 3B (Navigator 1.0):
-    //   final rating = await Navigator.pushNamed<int>(
-    //     context, AppRoutes.movieDetail, arguments: movie,
-    //   );
-    //
-    // TODO PASO 6B (go_router):
-    //   final rating = await context.push<int>(AppRoutes.movieDetailPath(movie.id));
+    final rating = await context.push<int>(AppRoutes.movieDetailPath(movie.id));
+    if (!mounted || rating == null) return;
+    context.read<AppState>().setRating(movie.id, rating);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text(
-            'TODO PASO 3B: Abrir ${AppRoutes.movieDetail} para "${movie.title}"',
-          ),
+          content: Text('Calificaste "${movie.title}" con $rating ★'),
         ),
       );
   }

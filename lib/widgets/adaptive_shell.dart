@@ -11,7 +11,7 @@ import '../features/profile/profile_screen.dart';
 import 'link_simulator_sheet.dart';
 
 /// Contenedor con IndexedStack usado con Navigator 1.0 (`navigator_routes.dart`).
-/// En el PASO 6, `StatefulShellRoute.indexedStack` reutilizará directamente `AdaptiveShell`.
+/// Con `go_router`, `StatefulShellRoute.indexedStack` reutiliza directamente `AdaptiveShell`.
 class MainNavigationShell extends StatefulWidget {
   const MainNavigationShell({super.key});
 
@@ -48,7 +48,10 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   }
 }
 
-/// Shell adaptable (NavigationBar en Compact, NavigationRail en Medium/Expanded).
+/// Shell adaptable reutilizable para Navigator 1.0 y `go_router`:
+/// - COMPACT (< 600): NavigationBar inferior.
+/// - MEDIUM / EXPANDED (>= 600): NavigationRail lateral.
+/// Además muestra un `Badge` reactivo con el total de likes leído desde Provider.
 class AdaptiveShell extends StatelessWidget {
   const AdaptiveShell({
     super.key,
@@ -82,18 +85,17 @@ class AdaptiveShell extends StatelessWidget {
   ];
 
   Widget _buildIcon(IconData icon, {required int index, required int totalLikes}) {
-    // TODO PASO 1 (Provider — escuchar cambios con context.watch):
-    // Si `index == 2 && totalLikes > 0` devuelve:
-    //   Badge.count(count: totalLikes, child: Icon(icon))
-    // Así verás en vivo cómo al dar Like en el Feed se actualiza la pestaña Perfil.
-    final _ = (index, totalLikes);
+    // Ejemplo visual de Provider: el contador de likes del Feed actualiza
+    // automáticamente el badge de la pestaña Perfil sin pasar argumentos.
+    if (index == 2 && totalLikes > 0) {
+      return Badge.count(count: totalLikes, child: Icon(icon));
+    }
     return Icon(icon);
   }
 
   @override
   Widget build(BuildContext context) {
     final screenSize = ScreenSize.fromContext(context);
-    // Provider: `context.watch<AppState>()` escucha cambios globales.
     final appState = context.watch<AppState>();
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -115,7 +117,6 @@ class AdaptiveShell extends StatelessWidget {
                   icon: appState.isDarkMode
                       ? Icons.light_mode_outlined
                       : Icons.dark_mode_outlined,
-                  // Provider: en eventos (`onTap`) usamos `context.read`, NO `watch`.
                   onTap: () => context.read<AppState>().toggleThemeMode(),
                 ),
                 const SizedBox(width: 8),

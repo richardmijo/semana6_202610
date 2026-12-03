@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/responsive/screen_size.dart';
@@ -26,31 +27,16 @@ class _FeedScreenState extends State<FeedScreen> {
   }
 
   Future<void> _openMovieDetail(Movie movie) async {
-    // TODO PASO 3B (Navigator 1.0 con archivo de rutas):
-    // Abre la ficha usando la constante `AppRoutes.movieDetail` y recibe la calificación:
-    //   final rating = await Navigator.pushNamed<int>(
-    //     context,
-    //     AppRoutes.movieDetail,
-    //     arguments: movie,
-    //   );
-    //   if (!mounted || rating == null) return;
-    //   context.read<AppState>().setRating(movie.id, rating);
-    //   ScaffoldMessenger.of(context).showSnackBar(
-    //     SnackBar(content: Text('Calificaste "${movie.title}" con $rating ★')),
-    //   );
-    //
-    // TODO PASO 6B (go_router):
-    // Reemplaza `Navigator.pushNamed<int>(...)` por:
-    //   final rating = await context.push<int>(AppRoutes.movieDetailPath(movie.id));
-    final _ = (AppState, Provider);
+    final rating = await context.push<int>(AppRoutes.movieDetailPath(movie.id));
+    if (!mounted || rating == null) return;
+
+    context.read<AppState>().setRating(movie.id, rating);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text(
-            'TODO PASO 3B: Abrir ${AppRoutes.movieDetail} con Navigator.pushNamed',
-          ),
+          content: Text('Calificaste "${movie.title}" con $rating ★'),
         ),
       );
   }
@@ -73,7 +59,7 @@ class _FeedScreenState extends State<FeedScreen> {
           onOpenDetail: () => _openMovieDetail(movie),
           onShareLink: () => showLinkSimulatorSheet(
             context,
-            currentLocation: AppRoutes.feed,
+            currentLocation: GoRouterState.of(context).uri.toString(),
           ),
         );
       },

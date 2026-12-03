@@ -12,9 +12,8 @@ import '../../widgets/adaptive_shell.dart';
 import '../state/app_state.dart';
 import 'app_routes.dart';
 
-final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'root',
-);
+final GlobalKey<NavigatorState> _rootNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// Mapa declarativo de rutas con `go_router` usando las constantes de `AppRoutes`
 /// y escuchando el `AppState` (Provider) para proteger rutas privadas.

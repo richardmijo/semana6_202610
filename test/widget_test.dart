@@ -13,7 +13,7 @@ Widget _buildTestApp() {
 
 void main() {
   testWidgets(
-      'Starter Kit en móvil (500×823) abre Simulador de Links y Explorar sin overflows',
+      'TokTik en móvil (500×823) usa Provider, Simulador de Links y go_router sin overflows',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(500, 823);
     tester.view.devicePixelRatio = 1.0;
@@ -26,7 +26,15 @@ void main() {
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text('Interstellar'), findsOneWidget);
+    // Badge reactivo de Provider en la pestaña Perfil (arranca con 2 likes)
+    expect(find.text('2'), findsOneWidget);
 
+    // Quitar like en Feed -> Provider actualiza el badge de Perfil a 1 automáticamente
+    await tester.tap(find.byIcon(Icons.favorite_rounded));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('1'), findsOneWidget);
+
+    // Abrir el Simulador de Deep Links y probar /movie/dune-2
     await tester.tap(find.byIcon(Icons.link_rounded));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
@@ -38,14 +46,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
 
-    await tester.tap(find.text('Explorar'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
-    expect(find.text('Cartelera TokTik'), findsOneWidget);
+    expect(find.text('Dune: Parte Dos'), findsOneWidget);
   });
 
-  testWidgets('Starter Kit en horizontal (844×390) muestra NavigationRail y vista dividida',
+  testWidgets('TokTik en celular horizontal (844×390) no produce overflows',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(844, 390);
     tester.view.devicePixelRatio = 1.0;

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/router/app_routes.dart';
 import '../../core/state/app_state.dart';
 import '../../data/mock_movies.dart';
 
@@ -16,9 +18,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   int _selectedStars = 5;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final existing = AppStateScope.of(context).ratingFor(widget.movie.id);
+  void initState() {
+    super.initState();
+    final existing = context.read<AppState>().ratingFor(widget.movie.id);
     if (existing != null) {
       _selectedStars = existing;
     }
@@ -29,7 +31,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     final movie = widget.movie;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final appState = AppStateScope.of(context);
+    final isSaved = context.watch<AppState>().isSaved(movie.id);
     final relatedMovies =
         mockMovies.where((m) => m.id != movie.id).take(3).toList();
 
@@ -52,10 +54,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                     size: 20,
                   ),
                   onPressed: () {
-                    // TODO PASO 7:
-                    // Cierra esta pantalla con `Navigator.pop(context)`.
-                    // (En PASO 11 con go_router: si `context.canPop()` haz `context.pop()`,
-                    //  si no `context.go('/feed')`).
+                    // En Navigator 1.0: `Navigator.pop(context)`.
+                    // En PASO 6 (go_router): si `context.canPop()` usa `context.pop()`,
+                    // si no `context.go(AppRoutes.feed)`.
                     Navigator.maybePop(context);
                   },
                 ),
@@ -70,15 +71,14 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                   child: IconButton(
                     tooltip: 'Guardar en Mi Lista',
                     icon: Icon(
-                      appState.isSaved(movie.id)
+                      isSaved
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
-                      color: appState.isSaved(movie.id)
-                          ? const Color(0xFFFFC107)
-                          : Colors.white,
+                      color: isSaved ? const Color(0xFFFFC107) : Colors.white,
                       size: 20,
                     ),
-                    onPressed: () => appState.toggleSaved(movie.id),
+                    onPressed: () =>
+                        context.read<AppState>().toggleSaved(movie.id),
                   ),
                 ),
               ),
@@ -198,7 +198,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Bloque de calificación (PASO 8)
+                      // Bloque de calificación (PASO 3C)
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -247,15 +247,16 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               width: double.infinity,
                               child: FilledButton(
                                 onPressed: () {
-                                  // TODO PASO 8:
-                                  // Guarda `appState.setRating(movie.id, _selectedStars)`
-                                  // y devuelve `_selectedStars` con `Navigator.pop(context, _selectedStars)`
-                                  // (o `context.pop(_selectedStars)` en go_router).
+                                  // TODO PASO 3C (Devolver datos con pop):
+                                  // Guarda en Provider y devuelve `_selectedStars`:
+                                  //   context.read<AppState>().setRating(movie.id, _selectedStars);
+                                  //   Navigator.pop(context, _selectedStars);
+                                  // (En PASO 6 con go_router: `context.pop(_selectedStars)`).
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       behavior: SnackBarBehavior.floating,
                                       content: Text(
-                                        'TODO PASO 8: Devolver calificación con Navigator.pop(context, _selectedStars)',
+                                        'TODO PASO 3C: Devolver $_selectedStars★ con Navigator.pop',
                                       ),
                                     ),
                                   );
@@ -274,7 +275,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       const SizedBox(height: 28),
 
                       Text(
-                        'Más en cartelera (PASO 11: push vs go)',
+                        'Más en cartelera (PASO 6: push vs go)',
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -293,44 +294,49 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               ),
                             ),
                             child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            leading: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.asset(
-                                other.posterAsset,
-                                width: 42,
-                                height: 56,
-                                fit: BoxFit.cover,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
                               ),
-                            ),
-                            title: Text(
-                              other.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                            subtitle: Text('/movie/${other.id}'),
-                            trailing: Wrap(
-                              spacing: 4,
-                              children: [
-                                TextButton(
-                                  onPressed: () {
-                                    // TODO PASO 11: context.push('/movie/${other.id}')
-                                  },
-                                  child: const Text('push'),
+                              leading: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.asset(
+                                  other.posterAsset,
+                                  width: 42,
+                                  height: 56,
+                                  fit: BoxFit.cover,
                                 ),
-                                FilledButton.tonal(
-                                  onPressed: () {
-                                    // TODO PASO 11: context.go('/movie/${other.id}')
-                                  },
-                                  child: const Text('go'),
+                              ),
+                              title: Text(
+                                other.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
                                 ),
-                              ],
-                            ),
+                              ),
+                              subtitle: Text(
+                                AppRoutes.movieDetailPath(other.id),
+                              ),
+                              trailing: Wrap(
+                                spacing: 4,
+                                children: [
+                                  TextButton(
+                                    onPressed: () {
+                                      // TODO PASO 6B:
+                                      // context.push(AppRoutes.movieDetailPath(other.id));
+                                    },
+                                    child: const Text('push'),
+                                  ),
+                                  FilledButton.tonal(
+                                    onPressed: () {
+                                      // TODO PASO 6B:
+                                      // context.go(AppRoutes.movieDetailPath(other.id));
+                                    },
+                                    child: const Text('go'),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

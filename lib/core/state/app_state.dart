@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Estado global simple de TokTik (sin paquetes extra de estado)
-/// para concentrar la clase en Tema, Diseño Adaptable y Navegación.
+/// Estado global de TokTik usando ChangeNotifier + paquete `provider`.
+///
+/// Reglas clave para enseñar en clase:
+/// - `context.watch<AppState>()` -> lee y REDIBUJA cuando se llama `notifyListeners()`.
+/// - `context.read<AppState>()`  -> ejecuta acciones (dentro de `onPressed`) sin redibujar.
 class AppState extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.dark;
   Color _seedColor = const Color(0xFFE50914); // Rojo cine
@@ -20,6 +23,7 @@ class AppState extends ChangeNotifier {
   Set<String> get likedMovieIds => Set.unmodifiable(_likedMovieIds);
   Set<String> get savedMovieIds => Set.unmodifiable(_savedMovieIds);
   Map<String, int> get userRatings => Map.unmodifiable(_userRatings);
+  int get totalLikes => _likedMovieIds.length;
 
   void toggleThemeMode() {
     _themeMode =
@@ -75,20 +79,5 @@ class AppState extends ChangeNotifier {
   void setRating(String movieId, int stars) {
     _userRatings[movieId] = stars;
     notifyListeners();
-  }
-}
-
-/// InheritedNotifier para leer AppState desde cualquier pantalla de TokTik.
-class AppStateScope extends InheritedNotifier<AppState> {
-  const AppStateScope({
-    super.key,
-    required AppState appState,
-    required super.child,
-  }) : super(notifier: appState);
-
-  static AppState of(BuildContext context) {
-    final scope = context.dependOnInheritedWidgetOfExactType<AppStateScope>();
-    assert(scope != null, 'No se encontró AppStateScope en el árbol de widgets.');
-    return scope!.notifier!;
   }
 }

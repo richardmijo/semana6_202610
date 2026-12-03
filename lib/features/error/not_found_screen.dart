@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/router/app_routes.dart';
+
 class NotFoundScreen extends StatelessWidget {
   const NotFoundScreen({super.key, required this.attemptedRoute});
 
@@ -51,7 +53,18 @@ class NotFoundScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   FilledButton.icon(
-                    onPressed: () => context.go('/feed'),
+                    onPressed: () {
+                      final router = GoRouter.maybeOf(context);
+                      if (router != null) {
+                        router.go(AppRoutes.feed);
+                      } else {
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          AppRoutes.feed,
+                          (_) => false,
+                        );
+                      }
+                    },
                     icon: const Icon(Icons.home_rounded),
                     label: const Text('Volver al Feed de TokTik'),
                   ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/router/app_routes.dart';
+
 /// Hoja educativa sin overflows (isScrollControlled + SingleChildScrollView)
 /// para probar Deep Links, parámetros :id, guards y pantalla 404 en el emulador.
 Future<void> showLinkSimulatorSheet(
@@ -113,11 +115,11 @@ Future<void> showLinkSimulatorSheet(
                       _LinkRow(
                         icon: Icons.local_movies_outlined,
                         title: 'Dune: Parte Dos',
-                        route: '/movie/dune-2',
+                        route: AppRoutes.movieDetailPath('dune-2'),
                         badge: 'push :id',
                         onTap: () => openRoute(
                           sheetContext,
-                          '/movie/dune-2',
+                          AppRoutes.movieDetailPath('dune-2'),
                           push: true,
                         ),
                       ),
@@ -125,11 +127,11 @@ Future<void> showLinkSimulatorSheet(
                       _LinkRow(
                         icon: Icons.public_rounded,
                         title: 'Interstellar',
-                        route: '/movie/interstellar',
+                        route: AppRoutes.movieDetailPath('interstellar'),
                         badge: 'push :id',
                         onTap: () => openRoute(
                           sheetContext,
-                          '/movie/interstellar',
+                          AppRoutes.movieDetailPath('interstellar'),
                           push: true,
                         ),
                       ),
@@ -137,9 +139,9 @@ Future<void> showLinkSimulatorSheet(
                       _LinkRow(
                         icon: Icons.lock_outline_rounded,
                         title: 'Perfil (probar guard redirect)',
-                        route: '/profile',
+                        route: AppRoutes.profile,
                         badge: 'go guard',
-                        onTap: () => openRoute(sheetContext, '/profile'),
+                        onTap: () => openRoute(sheetContext, AppRoutes.profile),
                       ),
                       Divider(height: 1, color: colorScheme.outlineVariant),
                       _LinkRow(

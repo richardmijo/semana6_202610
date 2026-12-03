@@ -18,47 +18,43 @@ const List<CinemaSeedOption> cinemaSeedOptions = [
 class AppTheme {
   const AppTheme._();
 
-  // TODO PASO 1A:
-  // Genera el ColorScheme claro con `ColorScheme.fromSeed(seedColor: seedColor, brightness: Brightness.light)`
-  // y usa `_neutralLight(base)` + `_buildTheme(colorScheme)` para tener superficies
-  // limpias sin tinte rosado por defecto.
+  /// Tema Claro: usa ColorScheme.fromSeed para roles de acento y contraste,
+  /// pero neutraliza las superficies para evitar el tinte rosado/pastel
+  /// por defecto de Material 3.
   static ThemeData light(Color seedColor) {
     final base = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF6B7280),
+      seedColor: seedColor,
       brightness: Brightness.light,
     );
-    return _buildTheme(_neutralLight(base));
+    final colorScheme = base.copyWith(
+      surface: const Color(0xFFF8F8FA),
+      surfaceContainerLowest: const Color(0xFFFFFFFF),
+      surfaceContainerLow: const Color(0xFFFFFFFF),
+      surfaceContainer: const Color(0xFFF1F2F6),
+      surfaceContainerHigh: const Color(0xFFE8E9F0),
+      surfaceContainerHighest: const Color(0xFFDFE1EA),
+      outlineVariant: const Color(0xFFE2E4EC),
+    );
+    return _buildTheme(colorScheme);
   }
 
-  // TODO PASO 1B:
-  // Genera el ColorScheme oscuro con `ColorScheme.fromSeed(seedColor: seedColor, brightness: Brightness.dark)`
-  // y usa `_neutralDark(base)` + `_buildTheme(colorScheme)`.
-  // Luego conéctalo en `lib/main.dart` con `darkTheme` y `themeMode`.
+  /// Tema Oscuro: negro obsidiana cinematográfico con alto contraste real.
   static ThemeData dark(Color seedColor) {
-    return light(seedColor);
+    final base = ColorScheme.fromSeed(
+      seedColor: seedColor,
+      brightness: Brightness.dark,
+    );
+    final colorScheme = base.copyWith(
+      surface: const Color(0xFF0A0A0D),
+      surfaceContainerLowest: const Color(0xFF050507),
+      surfaceContainerLow: const Color(0xFF13141A),
+      surfaceContainer: const Color(0xFF191B22),
+      surfaceContainerHigh: const Color(0xFF21242D),
+      surfaceContainerHighest: const Color(0xFF2A2E3A),
+      outlineVariant: const Color(0xFF282B36),
+    );
+    return _buildTheme(colorScheme);
   }
-
-  static ColorScheme _neutralLight(ColorScheme base) => base.copyWith(
-        surface: const Color(0xFFF8F8FA),
-        surfaceContainerLowest: const Color(0xFFFFFFFF),
-        surfaceContainerLow: const Color(0xFFFFFFFF),
-        surfaceContainer: const Color(0xFFF1F2F6),
-        surfaceContainerHigh: const Color(0xFFE8E9F0),
-        surfaceContainerHighest: const Color(0xFFDFE1EA),
-        outlineVariant: const Color(0xFFE2E4EC),
-      );
-
-  // Pieza LEGO lista para usar en el PASO 1B:
-  // ignore: unused_element
-  static ColorScheme _neutralDark(ColorScheme base) => base.copyWith(
-        surface: const Color(0xFF0A0A0D),
-        surfaceContainerLowest: const Color(0xFF050507),
-        surfaceContainerLow: const Color(0xFF13141A),
-        surfaceContainer: const Color(0xFF191B22),
-        surfaceContainerHigh: const Color(0xFF21242D),
-        surfaceContainerHighest: const Color(0xFF2A2E3A),
-        outlineVariant: const Color(0xFF282B36),
-      );
 
   static ThemeData _buildTheme(ColorScheme colorScheme) {
     return ThemeData(

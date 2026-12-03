@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/router/app_routes.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/mock_movies.dart';
-import '../auth/login_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final appState = AppStateScope.of(context);
+    // Provider: `context.watch<AppState>()` redibuja el perfil si cambian likes, tema o lista.
+    final appState = context.watch<AppState>();
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -47,7 +49,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${appState.likedMovieIds.length} likes · '
+                          '${appState.totalLikes} likes · '
                           '${appState.savedMovieIds.length} en lista · '
                           '${appState.userRatings.length} calificadas',
                           style: textTheme.bodySmall?.copyWith(
@@ -61,9 +63,8 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // Bloque 1: Laboratorio de Tema, Roles de Color y Contraste
               _SectionContainer(
-                title: 'Apariencia y contraste (ThemeData)',
+                title: 'Apariencia y contraste (ThemeData + Provider)',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -74,7 +75,8 @@ class ProfileScreen extends StatelessWidget {
                         'Alterna ThemeMode.dark y ThemeMode.light en vivo',
                       ),
                       value: appState.isDarkMode,
-                      onChanged: appState.setDarkMode,
+                      onChanged: (value) =>
+                          context.read<AppState>().setDarkMode(value),
                     ),
                     Divider(height: 1, color: colorScheme.outlineVariant),
                     SwitchListTile(
@@ -84,7 +86,8 @@ class ProfileScreen extends StatelessWidget {
                         'Muestra MediaQuery (dp), clase de tamaño y ruta',
                       ),
                       value: appState.showScreenInspector,
-                      onChanged: (_) => appState.toggleScreenInspector(),
+                      onChanged: (_) =>
+                          context.read<AppState>().toggleScreenInspector(),
                     ),
                     Divider(height: 16, color: colorScheme.outlineVariant),
                     Text(
@@ -103,22 +106,8 @@ class ProfileScreen extends StatelessWidget {
                           selected: selected,
                           avatar: CircleAvatar(backgroundColor: option.color),
                           label: Text(option.name),
-                          onSelected: (_) {
-                            // TODO PASO 3:
-                            // Cambia el color semilla en vivo con:
-                            //   appState.setSeedColor(option.color);
-                            // y observa cómo TODOS los roles de abajo recalculan su contraste.
-                            ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                const SnackBar(
-                                  behavior: SnackBarBehavior.floating,
-                                  content: Text(
-                                    'TODO PASO 3: Conectar appState.setSeedColor(option.color)',
-                                  ),
-                                ),
-                              );
-                          },
+                          onSelected: (_) =>
+                              context.read<AppState>().setSeedColor(option.color),
                         );
                       }).toList(),
                     ),
@@ -186,7 +175,8 @@ class ProfileScreen extends StatelessWidget {
                         subtitle: Text('${movie.genre} · ${movie.year}'),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () {
-                          // TODO PASO 11 (Jueves): context.push('/movie/${movie.id}')
+                          // TODO PASO 6B (go_router):
+                          // context.push(AppRoutes.movieDetailPath(movie.id));
                         },
                       );
                     }).toList(),
@@ -201,7 +191,7 @@ class ProfileScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'En PASO 9B limpia toda la pila al cerrar sesión. En PASO 13 go_router bloqueará /profile automáticamente.',
+                      'PASO 4B limpia toda la pila en Navigator 1.0. PASO 5/6 protege /profile con go_router.',
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -213,19 +203,13 @@ class ProfileScreen extends StatelessWidget {
                         foregroundColor: colorScheme.onError,
                       ),
                       onPressed: () {
-                        appState.setLoggedIn(false);
-                        // TODO PASO 9B (Lunes):
-                        // Usa `Navigator.pushAndRemoveUntil` hacia `LoginScreen()`
-                        // con `(route) => false` para borrar toda la pila.
+                        context.read<AppState>().setLoggedIn(false);
+                        // TODO PASO 4B (Navigator 1.0):
+                        // Cambia `pushNamed` por `Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false)`.
                         //
-                        // TODO PASO 11/13 (Jueves - go_router):
-                        // Reemplázalo por `context.go('/login')`.
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => const LoginScreen(),
-                          ),
-                        );
+                        // TODO PASO 6B (go_router):
+                        // Reemplázalo por `context.go(AppRoutes.login)`.
+                        Navigator.pushNamed(context, AppRoutes.login);
                       },
                       icon: const Icon(Icons.logout_rounded, size: 18),
                       label: const Text('Cerrar sesión / Ir a Login'),

@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:semana6_202610/core/state/app_state.dart';
 import 'package:semana6_202610/main.dart';
+
+Widget _buildTestApp() {
+  return ChangeNotifierProvider(
+    create: (_) => AppState(),
+    child: const TokTikApp(),
+  );
+}
 
 void main() {
   testWidgets(
@@ -11,7 +20,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const TokTikApp());
+    await tester.pumpWidget(_buildTestApp());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -34,5 +43,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Cartelera TokTik'), findsOneWidget);
+  });
+
+  testWidgets('Starter Kit en horizontal (844×390) muestra NavigationRail y vista dividida',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(844, 390);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_buildTestApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.text('Vista Expanded (≥ 840 dp)'), findsOneWidget);
   });
 }

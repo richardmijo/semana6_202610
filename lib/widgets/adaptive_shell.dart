@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../core/responsive/screen_inspector_overlay.dart';
 import '../core/responsive/screen_size.dart';
+import '../core/router/app_routes.dart';
 import '../core/state/app_state.dart';
 import '../features/explore/explore_screen.dart';
 import '../features/feed/feed_screen.dart';
 import '../features/profile/profile_screen.dart';
 import 'link_simulator_sheet.dart';
 
-/// Contenedor principal con IndexedStack usado durante el LUNES (antes de go_router).
-/// El JUEVES (PASO 14) reutilizaremos directamente `AdaptiveShell` dentro de
-/// `StatefulShellRoute.indexedStack`.
+/// Contenedor con IndexedStack usado con Navigator 1.0 (`navigator_routes.dart`).
+/// En el PASO 6, `StatefulShellRoute.indexedStack` reutilizará directamente `AdaptiveShell`.
 class MainNavigationShell extends StatefulWidget {
   const MainNavigationShell({super.key});
 
@@ -27,12 +28,18 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     ProfileScreen(),
   ];
 
+  static const _routes = [
+    AppRoutes.feed,
+    AppRoutes.explore,
+    AppRoutes.profile,
+  ];
+
   @override
   Widget build(BuildContext context) {
     return AdaptiveShell(
       selectedIndex: _selectedIndex,
       onSelectTab: (index) => setState(() => _selectedIndex = index),
-      currentRoute: const ['/feed', '/explore', '/profile'][_selectedIndex],
+      currentRoute: _routes[_selectedIndex],
       child: IndexedStack(
         index: _selectedIndex,
         children: _pages,
@@ -41,7 +48,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
   }
 }
 
-/// Shell adaptable reutilizable para Navigator y go_router.
+/// Shell adaptable (NavigationBar en Compact, NavigationRail en Medium/Expanded).
 class AdaptiveShell extends StatelessWidget {
   const AdaptiveShell({
     super.key,
@@ -74,10 +81,20 @@ class AdaptiveShell extends StatelessWidget {
     ),
   ];
 
+  Widget _buildIcon(IconData icon, {required int index, required int totalLikes}) {
+    // TODO PASO 1 (Provider — escuchar cambios con context.watch):
+    // Si `index == 2 && totalLikes > 0` devuelve:
+    //   Badge.count(count: totalLikes, child: Icon(icon))
+    // Así verás en vivo cómo al dar Like en el Feed se actualiza la pestaña Perfil.
+    final _ = (index, totalLikes);
+    return Icon(icon);
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenSize = ScreenSize.fromContext(context);
-    final appState = AppStateScope.of(context);
+    // Provider: `context.watch<AppState>()` escucha cambios globales.
+    final appState = context.watch<AppState>();
     final colorScheme = Theme.of(context).colorScheme;
 
     final bodyWithInspector = Stack(
@@ -98,7 +115,8 @@ class AdaptiveShell extends StatelessWidget {
                   icon: appState.isDarkMode
                       ? Icons.light_mode_outlined
                       : Icons.dark_mode_outlined,
-                  onTap: appState.toggleThemeMode,
+                  // Provider: en eventos (`onTap`) usamos `context.read`, NO `watch`.
+                  onTap: () => context.read<AppState>().toggleThemeMode(),
                 ),
                 const SizedBox(width: 8),
                 _QuickTopButton(
@@ -116,35 +134,100 @@ class AdaptiveShell extends StatelessWidget {
       ],
     );
 
-    // TODO PASO 6A:
-    // Actualmente SIEMPRE se muestra NavigationBar abajo, incluso en horizontal/tablet.
-    // Cuando `!screenSize.isCompact` (Medium o Expanded), devuelve un Scaffold
-    // con un `Row` que tenga un `NavigationRail` a la izquierda
-    // (`extended: screenSize.isExpanded`, `labelType` adecuado) + VerticalDivider
-    // + `Expanded(child: bodyWithInspector)`.
-    final _ = screenSize;
-
-    return Scaffold(
-      body: bodyWithInspector,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
+    if (screenSize.isCompact) {
+      return Scaffold(
+        body: bodyWithInspector,
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: colorScheme.outlineVariant, width: 0.8),
+            ),
+          ),
+          child: NavigationBar(
+            selectedIndex: selectedIndex,
+            onDestinationSelected: onSelectTab,
+            destinations: List.generate(_destinations.length, (i) {
+              final d = _destinations[i];
+              return NavigationDestination(
+                icon: _buildIcon(
+                  d.icon,
+                  index: i,
+                  totalLikes: appState.totalLikes,
+                ),
+                selectedIcon: _buildIcon(
+                  d.selectedIcon,
+                  index: i,
+                  totalLikes: appState.totalLikes,
+                ),
+                label: d.label,
+              );
+            }),
           ),
         ),
-        child: NavigationBar(
-          selectedIndex: selectedIndex,
-          onDestinationSelected: onSelectTab,
-          destinations: _destinations
-              .map(
-                (d) => NavigationDestination(
-                  icon: Icon(d.icon),
-                  selectedIcon: Icon(d.selectedIcon),
-                  label: d.label,
+      );
+    }
+
+    return Scaffold(
+      body: Row(
+        children: [
+          NavigationRail(
+            extended: screenSize.isExpanded,
+            labelType: screenSize.isExpanded
+                ? NavigationRailLabelType.none
+                : NavigationRailLabelType.all,
+            selectedIndex: selectedIndex,
+            onDestinationSelected: onSelectTab,
+            leading: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.play_arrow_rounded,
+                      color: colorScheme.onPrimary,
+                      size: 20,
+                    ),
+                  ),
+                  if (screenSize.isExpanded) ...[
+                    const SizedBox(width: 10),
+                    Text(
+                      'TokTik',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.3,
+                          ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            destinations: List.generate(_destinations.length, (i) {
+              final d = _destinations[i];
+              return NavigationRailDestination(
+                icon: _buildIcon(
+                  d.icon,
+                  index: i,
+                  totalLikes: appState.totalLikes,
                 ),
-              )
-              .toList(),
-        ),
+                selectedIcon: _buildIcon(
+                  d.selectedIcon,
+                  index: i,
+                  totalLikes: appState.totalLikes,
+                ),
+                label: Text(d.label),
+              );
+            }),
+          ),
+          VerticalDivider(width: 1, color: colorScheme.outlineVariant),
+          Expanded(child: bodyWithInspector),
+        ],
       ),
     );
   }

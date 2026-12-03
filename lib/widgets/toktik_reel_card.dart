@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../core/state/app_state.dart';
 import '../data/mock_movies.dart';
@@ -139,7 +140,8 @@ class _TokTikReelCardState extends State<TokTikReelCard>
 
   @override
   Widget build(BuildContext context) {
-    final appState = AppStateScope.of(context);
+    // Provider: `context.watch<AppState>()` escucha cambios y redibuja esta tarjeta.
+    final appState = context.watch<AppState>();
     final movie = widget.movie;
     final isLiked = appState.isLiked(movie.id);
     final isSaved = appState.isSaved(movie.id);
@@ -149,7 +151,7 @@ class _TokTikReelCardState extends State<TokTikReelCard>
     return GestureDetector(
       onTap: _togglePlay,
       onDoubleTap: () {
-        if (!isLiked) appState.toggleLike(movie.id);
+        if (!isLiked) context.read<AppState>().toggleLike(movie.id);
       },
       child: Container(
         margin: widget.compactOverlay
@@ -275,7 +277,21 @@ class _TokTikReelCardState extends State<TokTikReelCard>
                           movie.likesCount + (isLiked ? 1 : 0),
                         ),
                         color: isLiked ? const Color(0xFFFF2D55) : Colors.white,
-                        onTap: () => appState.toggleLike(movie.id),
+                        onTap: () {
+                          // TODO PASO 2 (Provider — ejecutar acción con context.read):
+                          // Llama `context.read<AppState>().toggleLike(movie.id);`
+                          // y observa cómo cambia este corazón Y el badge de Perfil al mismo tiempo.
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              const SnackBar(
+                                behavior: SnackBarBehavior.floating,
+                                content: Text(
+                                  'TODO PASO 2: Conectar context.read<AppState>().toggleLike(movie.id)',
+                                ),
+                              ),
+                            );
+                        },
                       ),
                       const SizedBox(height: 16),
                       _ReelActionIcon(
@@ -291,7 +307,8 @@ class _TokTikReelCardState extends State<TokTikReelCard>
                             : Icons.bookmark_border_rounded,
                         label: isSaved ? 'En lista' : 'Guardar',
                         color: isSaved ? const Color(0xFFFFC107) : Colors.white,
-                        onTap: () => appState.toggleSaved(movie.id),
+                        onTap: () =>
+                            context.read<AppState>().toggleSaved(movie.id),
                       ),
                       const SizedBox(height: 16),
                       _ReelActionIcon(
@@ -385,7 +402,6 @@ class _TokTikReelCardState extends State<TokTikReelCard>
                     ],
                   ),
                   const SizedBox(height: 10),
-                  // ¡AQUÍ ESTÁ EL PASO 2 (La barra rebelde)!
                   ReelInfoCard(
                     movie: movie,
                     userRating: userRating,
@@ -420,18 +436,6 @@ class _TokTikReelCardState extends State<TokTikReelCard>
   }
 }
 
-/// ============================================================================
-/// LA "TARJETA REBELDE" — BUG DIDÁCTICO DEL PASO 2
-/// ============================================================================
-/// Al activar el Modo Oscuro (PASO 1), nota cómo esta barra queda blanca
-/// brillante porque tiene colores quemados (`Colors.white`, `Colors.black87`).
-///
-/// TODO PASO 2:
-/// Reemplaza los colores quemados por roles de `Theme.of(context).colorScheme`:
-/// - Fondo:  `colorScheme.surfaceContainerHigh.withValues(alpha: 0.92)`
-/// - Ícono:  `colorScheme.primary`
-/// - Texto:  `colorScheme.onSurface`
-/// - Flecha: `colorScheme.onSurfaceVariant`
 class ReelInfoCard extends StatelessWidget {
   const ReelInfoCard({
     super.key,
@@ -446,11 +450,11 @@ class ReelInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Material(
-      // ❌ BUG INTENCIONAL (PASO 2): color quemado que ignora el Modo Oscuro
-      color: Colors.white,
+      color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.92),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -459,11 +463,10 @@ class ReelInfoCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.local_movies_rounded,
                 size: 16,
-                // ❌ BUG INTENCIONAL (PASO 2)
-                color: Colors.red,
+                color: colorScheme.primary,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -474,17 +477,15 @@ class ReelInfoCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.labelMedium?.copyWith(
-                    // ❌ BUG INTENCIONAL (PASO 2)
-                    color: Colors.black87,
+                    color: colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                // ❌ BUG INTENCIONAL (PASO 2)
-                color: Colors.black54,
+                color: colorScheme.onSurfaceVariant,
               ),
             ],
           ),

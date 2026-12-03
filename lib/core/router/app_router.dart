@@ -12,63 +12,96 @@ import '../../widgets/adaptive_shell.dart';
 import '../state/app_state.dart';
 import 'app_routes.dart';
 
-final GlobalKey<NavigatorState> _rootNavigatorKey =
-    GlobalKey<NavigatorState>(debugLabel: 'root');
+final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'root',
+);
 
-/// ============================================================================
-/// BLOQUE C: Mapa de rutas declarativo con `go_router` (PASOS 5 y 6)
-/// ============================================================================
-/// Reutilizamos las MISMAS constantes de `AppRoutes` y conectamos `AppState`
-/// (Provider) para proteger rutas privadas con `redirect`.
+/// Mapa declarativo de rutas con `go_router` usando las constantes de `AppRoutes`
+/// y escuchando el `AppState` (Provider) para proteger rutas privadas.
 GoRouter createAppRouter(AppState appState) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.feed,
+    refreshListenable: appState,
+    redirect: (context, state) {
+      final isLoggedIn = appState.isLoggedIn;
+      final goingToProfile = state.matchedLocation == AppRoutes.profile;
+      final goingToLogin = state.matchedLocation == AppRoutes.login;
 
-    // TODO PASO 5A (Guard de rutas conectado con Provider):
-    // 1) Agrega `refreshListenable: appState,`
-    // 2) Agrega `redirect: (context, state) { ... }` para que si
-    //    `!appState.isLoggedIn && state.matchedLocation == AppRoutes.profile`
-    //    devuelva `'${AppRoutes.login}?from=profile'`.
-
+      if (!isLoggedIn && goingToProfile) {
+        return '${AppRoutes.login}?from=profile';
+      }
+      if (isLoggedIn && goingToLogin) {
+        return AppRoutes.feed;
+      }
+      return null;
+    },
     routes: [
       GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) => LoginScreen(
-          redirectMessage: state.uri.queryParameters['from'] == 'profile'
-              ? 'Inicia sesión para entrar a tu Perfil.'
-              : null,
-        ),
+        builder: (context, state) {
+          final from = state.uri.queryParameters['from'];
+          return LoginScreen(
+            redirectMessage: from == 'profile'
+                ? 'Inicia sesión para acceder a tu Perfil (${AppRoutes.profile} está protegido por redirect).'
+                : null,
+          );
+        },
       ),
-
-      // TODO PASO 6A (Pestañas persistentes con StatefulShellRoute):
-      // Reemplaza este `GoRoute(path: AppRoutes.feed, ...)` por un
-      // `StatefulShellRoute.indexedStack` usando `AdaptiveShell` y 3 ramas:
-      // `AppRoutes.feed`, `AppRoutes.explore` y `AppRoutes.profile`.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return AdaptiveShell(
+            selectedIndex: navigationShell.currentIndex,
+            onSelectTab: (index) => navigationShell.goBranch(
+              index,
+              initialLocation: index == navigationShell.currentIndex,
+            ),
+            currentRoute: state.uri.toString(),
+            child: navigationShell,
+          );
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.feed,
+                builder: (context, state) => const FeedScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.explore,
+                builder: (context, state) => const ExploreScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
       GoRoute(
-        path: AppRoutes.feed,
-        builder: (context, state) => const MainNavigationShell(),
+        path: AppRoutes.movieDetail,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final id = state.pathParameters['id'];
+          final movie = findMovieById(id);
+          if (movie == null) {
+            return NotFoundScreen(attemptedRoute: state.uri.toString());
+          }
+          return MovieDetailScreen(movie: movie);
+        },
       ),
-
-      // TODO PASO 5B (Ruta dinámica con parámetro :id):
-      // Agrega `GoRoute(path: AppRoutes.movieDetail, parentNavigatorKey: _rootNavigatorKey, ...)`
-      // leyendo `final id = state.pathParameters['id'];` y buscando con `findMovieById(id)`.
-      // Si es null, devuelve `NotFoundScreen(attemptedRoute: state.uri.toString())`.
     ],
-
-    // TODO PASO 5C (Pantalla 404):
-    // Agrega `errorBuilder: (context, state) => NotFoundScreen(attemptedRoute: state.uri.toString()),`
+    errorBuilder: (context, state) {
+      return NotFoundScreen(attemptedRoute: state.uri.toString());
+    },
   );
 }
-
-// Referencias listas para ensamblar en los PASOS 5 y 6:
-// ignore: unused_element
-final _legoReferences = [
-  findMovieById,
-  NotFoundScreen,
-  ExploreScreen,
-  FeedScreen,
-  MovieDetailScreen,
-  ProfileScreen,
-  AdaptiveShell,
-];

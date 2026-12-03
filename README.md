@@ -28,5 +28,6 @@ flutter run
 - `lib/core/router/navigator_routes.dart`: mapa de rutas para Navigator 1.0 (`onGenerateRoute`).
 - `lib/core/router/app_router.dart`: mapa declarativo para `go_router`.
 
-## Guía para el proyecto final
-Revisa [`GUIA_PROMPTS_IA.md`](GUIA_PROMPTS_IA.md) para aprender qué pedirle a la IA y cómo auditar su código.
+## Guías para tu proyecto de fin de semestre y GTA S6
+- [`PROMPT_AUDITORIA_PROYECTO.md`](PROMPT_AUDITORIA_PROYECTO.md): Prompt de Auditoría Técnica (Tema, Adaptable, `Provider`, `go_router` y Arquitectura Limpia) + comandos de radiografía en terminal.
+- [`GUIA_PROMPTS_IA.md`](GUIA_PROMPTS_IA.md): Prompts recomendados y checklist de entrega antes de hacer commit.
